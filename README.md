@@ -4,11 +4,11 @@
 
 ## GitHub Pages 发布状态
 
-源码仓库为私有的 `s0lidodon/inner-play`。已准备 `.github/workflows/pages.yml`，主分支推送时执行安装、测试、构建和 Pages 部署，亦可手动触发。Vite 使用相对资源路径，兼容仓库子路径。
+源码仓库为公开的 [s0lidodon/inner-play](https://github.com/s0lidodon/inner-play)。Pages 发布来源已设置为 GitHub Actions；`.github/workflows/pages.yml` 在主分支推送时执行安装、测试、构建和部署，亦可手动触发。Vite 使用相对资源路径，兼容仓库子路径。
 
-当前账户的 Pages 设置显示“Upgrade or make this repository public to enable Pages”，因此网站尚未上线。保持仓库私有需要先升级到支持私有仓库 Pages 的套餐（个人账户为 GitHub Pro），然后在 Settings → Pages 中选择 GitHub Actions，再重新运行部署工作流。没有执行任何套餐购买或将仓库改为公开。
+网站地址：[心灵游境 Inner Play](https://s0lidodon.github.io/inner-play/)。部署进度可在仓库 Actions 页面查看。
 
-仓库私有不代表网站访问私有；Pages 上线后，本项目网站计划公开访问。测试答案仍只保存在访问者自己的浏览器中。
+源码和网站均公开访问。测试答案仍只保存在访问者自己的浏览器中。
 
 ## 本地运行
 
@@ -142,4 +142,5 @@ npm run preview  # 预览 dist 中的生产构建
 1. 逐条核查 50 款游戏的跨平台支持、模式、暂停和内容提醒，补充来源日期及字段级可信度。
 2. 开展自愿用户研究，测试题目理解度、选项位置偏差、重测稳定性与推荐后的真实感受，修订权重。
 3. 增加状态与明确需求的重复测量，改善目前每方向仅一题的证据不足。
-4. Pages 发布待账户套餐满足要求后完成；跨设备同步不在本次范围内，用户答案没有上传功能。
+4. 跨设备同步不在本次范围内，用户答案没有上传功能。
+
