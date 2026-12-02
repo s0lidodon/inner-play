@@ -1,0 +1,100 @@
+import { dimensions, dimension } from '../data/dimensions';
+import { MODEL_VERSION } from '../data/scoring-config';
+import { report } from './report';
+import { gameCoverUrl } from './game-cover';
+import type { Match, Profile, Vector } from '../types';
+
+const ink='#f3ecdf', muted='#b5bfd6', cyan='#9bd9e4', lavender='#beb0f4';
+const serif='"Songti SC", "SimSun", serif', sans='"Microsoft YaHei", "PingFang SC", sans-serif';
+
+function loadImage(src: string, label: string): Promise<HTMLImageElement> {
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  const timer=setTimeout(()=>{img.src='';reject(new Error(`${label}加载超时，请检查网络后重试。`));},20000);
+  img.crossOrigin='anonymous';img.referrerPolicy='no-referrer';
+  img.onload=()=>{clearTimeout(timer);resolve(img)};
+  img.onerror=()=>{clearTimeout(timer);reject(new Error(`${label}暂时无法加载，请稍后重试。`))};
+  img.src=src;
+ });
+}
+
+// Render directly at export resolution: independent of viewport, scroll and chart animations.
+export async function createReportImage(profile: Profile, matches: Match[]): Promise<Blob> {
+ const [hero,...covers]=await Promise.all([
+  loadImage('./images/pixel-night.webp','报告背景'),
+  ...matches.map(m=>loadImage(gameCoverUrl(m.game.id),`${m.game.name}的官方封面`)),
+ ]);
+ await document.fonts.ready;
+ const canvas=document.createElement('canvas');canvas.width=1080;
+ const ctx=canvas.getContext('2d');if(!ctx)throw new Error('当前浏览器无法生成图片，请换一个浏览器重试。');
+ const font=(size:number,heading=false)=>{ctx.font=`${size}px ${heading?serif:sans}`};
+ const lines=(value:string,width:number)=>{
+  const result:string[]=[];let line='';
+  for(const char of value){if(char==='\n'){result.push(line);line='';continue}if(line&&ctx.measureText(line+char).width>width){result.push(line);line=char}else line+=char}
+  if(line)result.push(line);return result;
+ };
+ const r=report(profile);
+ font(25);const summaryLines=lines(r.text,490);
+ const summaryHeight=Math.max(420,summaryLines.length*39+150);
+ const chartY=420+summaryHeight+55, gamesY=chartY+760;
+ const rows=matches.map(m=>{
+  font(36,true);const title=lines(m.game.name,460);
+  font(26);const description=lines(`${m.reasons.length?`回应你对${m.reasons.map(d=>dimension(d).short).join('、')}的需要。`:''}${m.game.advice}`,460);
+  font(21);const risk=lines(`留意：${m.conflicts[0]??m.game.risk}`,460);
+  return {title,description,risk,height:Math.max(250,title.length*48+description.length*40+risk.length*31+65)};
+ });
+ canvas.height=gamesY+140+rows.reduce((sum,row)=>sum+row.height+30,0)+280;
+ ctx.fillStyle='#0e1930';ctx.fillRect(0,0,1080,canvas.height);
+ ctx.textBaseline='top';
+ const text=(value:string,x:number,y:number,size=26,color=ink,heading=false)=>{font(size,heading);ctx.fillStyle=color;ctx.fillText(value,x,y)};
+ const paragraph=(value:string,x:number,y:number,width:number,size=26,color=muted,lineHeight=40,heading=false)=>{
+  font(size,heading);const wrapped=lines(value,width);wrapped.forEach((line,i)=>text(line,x,y+i*lineHeight,size,color,heading));return wrapped.length*lineHeight;
+ };
+ const rule=(y:number)=>{ctx.strokeStyle='#35455e';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(54,y);ctx.lineTo(1026,y);ctx.stroke()};
+ const bar=(x:number,y:number,width:number,height:number,color:string)=>{if(width<=0)return;ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,width,height,Math.min(height/2,width/2));ctx.fill()};
+ // Existing pixel scene, with open sky behind the heading and the full shore at the bottom.
+ const heroCropHeight=hero.width*405/1080;
+ ctx.drawImage(hero,0,(hero.height-heroCropHeight)/2,hero.width,heroCropHeight,0,0,1080,405);
+ text('心 灵 游 境',54,40,30,ink,true);text('I N N E R  P L A Y',54,84,16,lavender);
+ text('我的内心星图',54,140,64,ink,true);
+ text(`此刻的我：${profile.top.slice(0,3).map(d=>dimension(d).short).join(' · ')}`,54,232,27);
+ const cx=270,cy=625,radius=155;
+ const point=(i:number,value:number)=>{const a=i*Math.PI/4-Math.PI/2;return [cx+Math.cos(a)*radius*value/100,cy+Math.sin(a)*radius*value/100] as const};
+ const polygon=(values:number[],stroke:string,fill?:string)=>{
+  ctx.beginPath();values.forEach((v,i)=>{const [x,y]=point(i,v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=stroke;ctx.stroke();
+ };
+ ctx.lineWidth=1;[25,50,75,100].forEach(v=>polygon(dimensions.map(()=>v),'#354962'));
+ dimensions.forEach((d,i)=>{const [x,y]=point(i,100);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();const [tx,ty]=point(i,127);ctx.textAlign='center';text(d.short,tx,ty-13,24);});ctx.textAlign='left';
+ const plot=(values:Vector,color:string,dashed:boolean)=>{ctx.lineWidth=3;ctx.setLineDash(dashed?[8,6]:[]);polygon(dimensions.map(d=>values[d.id]),color,dashed?undefined:'rgba(190,176,244,.16)');ctx.setLineDash([])};
+ plot(profile.trait,cyan,true);plot(profile.need,lavender,false);
+ bar(110,845,32,6,cyan);text('长期倾向',154,833,20,muted);bar(285,845,32,6,lavender);text('当下需求',329,833,20,muted);
+ let sy=432;sy+=paragraph(r.title,536,sy,490,39,ink,54,true)+24;
+ paragraph(r.text,536,sy,490,25,muted,39);
+ rule(chartY-35);text('八种滋养，两个视角',54,chartY,42,ink,true);
+ bar(658,chartY+19,30,8,cyan);text('长期倾向',700,chartY+9,21,muted);bar(853,chartY+19,30,8,lavender);text('当下需求',895,chartY+9,21,muted);
+ const bx=290,bw=650,top=chartY+138;
+ [0,25,50,75,100].forEach(v=>{const x=bx+bw*v/100;ctx.textAlign='center';text(String(v),x,chartY+88,21,muted);ctx.setLineDash([3,8]);ctx.strokeStyle='#27364e';ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+8*65-10);ctx.stroke();ctx.setLineDash([])});ctx.textAlign='left';
+ dimensions.forEach((d,i)=>{
+  const y=top+i*65;ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(67,y+13,6,0,Math.PI*2);ctx.fill();text(d.name,88,y,25);
+  ([['trait',cyan],['need',lavender]] as const).forEach(([key,color],j)=>{const yy=y+j*24;bar(bx,yy,bw,9,'#1d2c44');bar(bx,yy,bw*profile[key][d.id]/100,9,color);ctx.textAlign='right';text(String(profile[key][d.id]),1026,yy-6,20);ctx.textAlign='left'});
+ });
+ text('0–100 为本模型相对指标，不是准确率或人口百分位。',54,top+540,21,muted);
+ rule(gamesY-35);text('今晚，给自己一场温柔的冒险',54,gamesY,43,ink,true);
+ text('最适合现在的你',54,gamesY+66,23,lavender);
+ let y=gamesY+140;
+ matches.forEach((m,i)=>{
+  const cover=covers[i],row=rows[i],w=470,h=470*215/460;
+  const scale=Math.min(w/cover.width,h/cover.height);
+  ctx.drawImage(cover,54+(w-cover.width*scale)/2,y+(h-cover.height*scale)/2,cover.width*scale,cover.height*scale);
+  let ty=y;row.title.forEach(line=>{text(line,566,ty,36,ink,true);ty+=48});ty+=15;
+  row.description.forEach(line=>{text(line,566,ty,26,muted);ty+=40});ty+=15;
+  row.risk.forEach(line=>{text(line,566,ty,21,muted);ty+=31});
+  y+=row.height;rule(y);y+=30;
+ });
+ ctx.textAlign='center';text('也来发现适合你的游戏',540,y+24,38,ink,true);
+ text('s0lidodon.github.io/inner-play/',540,y+90,25,cyan);
+ text('当前状态会变化，这只是一次探索的起点。',540,y+146,22,muted);
+ text(`仅用于自我探索，非临床测验或医学建议 · 模型 ${MODEL_VERSION}`,540,y+186,19,muted);
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('图片生成失败，请重试。')),'image/png'));
+}
