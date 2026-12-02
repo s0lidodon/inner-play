@@ -1,5 +1,5 @@
 import { games } from '../data/games';
-import { dimensionIds, type Answers, type Game, type Match, type Profile, type Recommendations, type Vector } from '../types';
+import { dimensionIds, type Match, type Profile, type Recommendations, type Vector } from '../types';
 function affinity(profile: Vector, game: Vector): number {
  const total=dimensionIds.reduce((s,d)=>s+profile[d],0);
  if(!total)return 0;
@@ -9,21 +9,8 @@ function affinity(profile: Vector, game: Vector): number {
  const breadth=dimensionIds.reduce((s,d)=>s+(1-profile[d]/max)*game[d],0)/8;
  return coverage-breadth*3;
 }
-export function eligible(game: Game, answers: Answers): boolean {
- const platforms=answers.q35;
- if(Array.isArray(platforms)&&platforms.length&&!platforms.some(p=>game.platforms.includes(p)))return false;
- if(answers.q34==='0'&&(game.mode==='coop'||game.mode==='online'))return false;
- if(answers.q34==='1'&&game.mode==='solo')return false;
- const difficulty=answers.q31==='0'?2:answers.q31==='1'?4:5;
- const complexity=answers.q36==='0'?2:answers.q36==='1'?3:5;
- const minutes=answers.q32==='0'?15:answers.q32==='1'?30:Infinity;
- if(game.experience.challenge>difficulty||game.experience.complexity>complexity||game.experience.minutes>minutes)return false;
- if(answers.q33==='0'&&(game.experience.failure>2||game.experience.competition>0))return false;
- if(answers.q33==='1'&&game.experience.competition>2)return false;
- return true;
-}
-export function rank(profile: Profile, answers: Answers): Match[] {
- return games.filter(g=>eligible(g,answers)).map(game=>{
+export function rank(profile: Profile): Match[] {
+ return games.map(game=>{
   const e=game.experience,s=profile.state,conflicts:string[]=[];let penalty=0;
   const add=(amount:number,message:string)=>{penalty+=amount;if(amount>=3)conflicts.push(message)};
   // Continuous corrections; no state answer on its own determines the result.
@@ -39,8 +26,8 @@ export function rank(profile: Profile, answers: Answers): Match[] {
   return {game,current:Math.round(current*10)/10,longTerm:Math.round(longTerm*10)/10,penalty,reasons,traitReasons,conflicts};
  }).sort((a,b)=>b.current-a.current||a.game.id.localeCompare(b.game.id));
 }
-export function recommend(profile: Profile, answers: Answers): Recommendations {
- const pool=rank(profile,answers),used=new Set<string>();
+export function recommend(profile: Profile): Recommendations {
+ const pool=rank(profile),used=new Set<string>();
  function take(candidates:Match[],count:number,field:'current'|'longTerm'){
   const selected:Match[]=[];
   for(let i=0;i<count;i++){

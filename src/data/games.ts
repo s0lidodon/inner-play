@@ -1,7 +1,8 @@
-import { dimensionIds, type Game, type Vector } from '../types';
+import { extraSeeds } from './games-extra';
+import { dimensionIds, type Game, type Vector, type Experience } from '../types';
 // Scores and session lengths are editorial hypotheses, not measured effects or completion times.
 // Platform coverage is deliberately conservative. Missing platforms mean unverified, not unavailable.
-type Seed = [string,string,string,string,number[],number,number,number,number,string,string];
+export type Seed = [string,string,string,string,number[],number,number,number,number,string,string,{mode?: Game['mode']; experience?: Partial<Experience>}?];
 const seeds: Seed[] = [
  ['1055540','短途旅行','A Short Hike','自然探索',[5,4,1,2,4,1,3,3],1,1,1,15,'登山仍需要少量方向判断。','花十五分钟随意散步，不必收集所有物品。'],
  ['1135690','拆箱','Unpacking','整理叙事',[5,2,5,1,2,2,2,4],1,1,2,15,'物品位置有一定限制，可能触发追求完美。','只整理一个小空间，欣赏物品背后的生活。'],
@@ -56,10 +57,10 @@ const seeds: Seed[] = [
 ];
 const verified = new Set(['1055540','427520','972660','zelda-botw']);
 const both = new Set(['413150','427520','526870','minecraft','275850','620','972660','1290000']);
-export const games: Game[] = seeds.map(([id,name,english,category,scores,complexity,challenge,emotion,minutes,risk,advice],index)=>{
+export const games: Game[] = [...seeds,...extraSeeds].map(([id,name,english,category,scores,complexity,challenge,emotion,minutes,risk,advice,overrides],index)=>{
  const dims = Object.fromEntries(dimensionIds.map((key,i)=>[key,scores[i]])) as Vector;
  const url = id==='minecraft'?'https://www.minecraft.net/':id.startsWith('zelda')?`https://www.nintendo.com/us/store/products/the-legend-of-zelda-${id==='zelda-botw'?'breath-of-the-wild':'tears-of-the-kingdom'}-switch/`:`https://store.steampowered.com/app/${id}/`;
- return {id,name,english,description:`以${category}为核心的体验。${advice}`,category,dimensions:dims,platforms:id.startsWith('zelda')?['Switch']:['PC'],mode:id==='1426210'?'coop':id==='2325290'?'online':both.has(id)?'both':'solo',
- experience:{pace:challenge,complexity,cognitive:complexity,challenge,failure:challenge>=4?4:challenge,competition:0,social:id==='1426210'?4:id==='2325290'?3:0,timePressure:['753640','287980','1127500'].includes(id)?4:challenge>=4?2:0,freedom:dims.autonomy,narrative:dims.meaning,comfort:dims.sanctuary,creative:dims.creation,pause:['2325290','1245620'].includes(id)?0:4,emotion,minutes,daily:id==='2325290'?4:0,online:['2325290','1426210','1174180'].includes(id),rewardLoop:['2325290','1145360','646570','427520'].includes(id)?4:1},
- risk,advice,url,source:'官方商店／发行方页面；体验标签为编辑性假设',verified:verified.has(id),updated:'2026-12-01',cover:['forest','garden','sea','night'][index%4]};
+ return {id,name,english,description:`以${category}为核心的体验。${advice}`,category,dimensions:dims,platforms:id.startsWith('zelda')?['Switch']:['PC'],mode:overrides?.mode??(id==='1426210'?'coop':id==='2325290'?'online':both.has(id)?'both':'solo'),
+ experience:{pace:challenge,complexity,cognitive:complexity,challenge,failure:challenge>=4?4:challenge,competition:0,social:id==='1426210'?4:id==='2325290'?3:0,timePressure:['753640','287980','1127500'].includes(id)?4:challenge>=4?2:0,freedom:dims.autonomy,narrative:dims.meaning,comfort:dims.sanctuary,creative:dims.creation,pause:['2325290','1245620'].includes(id)?0:4,emotion,minutes,daily:id==='2325290'?4:0,online:['2325290','1426210','1174180'].includes(id),rewardLoop:['2325290','1145360','646570','427520'].includes(id)?4:1,...overrides?.experience},
+ risk,advice,url,source:index>=seeds.length?'已核对 Steam 官方条目的名称、PC 平台与游玩模式；体验标签为编辑性假设':'官方商店／发行方页面；体验标签为编辑性假设',verified:index>=seeds.length||verified.has(id),updated:index>=seeds.length?'2026-12-02':'2026-12-01',cover:['forest','garden','sea','night'][index%4]};
 });

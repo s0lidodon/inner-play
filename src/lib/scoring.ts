@@ -4,7 +4,6 @@ import { scoringConfig } from '../data/scoring-config';
 import { dimensionIds, type Answers, type Profile, type Dimension, type Vector } from '../types';
 export function isAnswered(q: typeof questions[number], answer: Answers[string] | undefined): boolean {
  if(q.type==='state') return typeof answer==='object'&&!Array.isArray(answer)&&answer!==null&&[answer.state,answer.need].every(v=>Number.isInteger(v)&&v>=0&&v<=4);
- if(q.type==='multi') return Array.isArray(answer)&&answer.length>0&&answer.every(v=>q.options.some(o=>o.id===v));
  return typeof answer==='string'&&q.options.some(o=>o.id===answer);
 }
 export function score(answers: Answers): Profile {

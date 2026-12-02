@@ -36,12 +36,4 @@ const stateSeeds = [
  ['过去两周，你感到生活平淡、难被触动的频率是？','此刻，你有多需要故事、审美或情感共鸣？'],
 ];
 const states: Question[] = stateSeeds.map(([text,needPrompt],i)=>({id:`q${i+23}`,section:2,text,needPrompt,dimension:dimensionIds[i],type:'state',layer:'state',image:'sea',skippable:false,scoring:'independent-scales',options:[]}));
-const constraintSeeds: [string,string,string[],boolean][] = [
- ['q31','这一次，你愿意接受怎样的挑战？',['轻松为主，尽量少失败','适度挑战，留一些练习空间','愿意面对较高难度'],false],
- ['q32','通常可以留给一段游戏体验多少时间？',['15 分钟左右','30 分钟左右','60 分钟或更久'],false],
- ['q33','你希望如何面对竞争与失败？',['避免竞争和较重失败惩罚','可以接受一些失败，不想追排名','可以接受竞争与反复尝试'],false],
- ['q34','你更想以什么方式进入游戏世界？',['独自体验，也接受角色陪伴','与朋友合作','都可以'],false],
- ['q35','这次你可以使用哪些设备？',['PC','Switch','PlayStation','Xbox','手机'],true],
- ['q36','你希望操作有多复杂？',['简单直观，少记按键','可以适应一定操作','复杂操作也没关系'],false],
-];
-export const questions: Question[] = [...traits,...states,...constraintSeeds.map(([id,text,options,multi])=>({id,section:3,text,type:multi?'multi' as const:'choice' as const,layer:'constraint' as const,image:'night',skippable:true,scoring:'filter' as const,options:options.map((text,i)=>({id:multi?text:String(i),text,weights:{}}))}))];
+export const questions: Question[] = [...traits,...states];

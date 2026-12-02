@@ -15,5 +15,4 @@ export const sections = [
   {title:'走进你的内心世界', subtitle:'暂时放下日常，跟随直觉走一小段路。', scene:'forest'},
   {title:'你与世界相处的方式', subtitle:'没有理想答案，只需要想一想平时的你。', scene:'garden'},
   {title:'最近的你', subtitle:'看看过去一至两周，也听听此刻真正的需要。', scene:'sea'},
-  {title:'寻找属于你的游境', subtitle:'让推荐适合你的设备、时间和舒适边界。', scene:'night'},
 ];
