@@ -30,6 +30,8 @@ npm run preview  # 预览 dist 中的生产构建
 
 依赖已安装并包含 package-lock.json；后续可使用 `npm ci` 复现安装。构建结果为 dist，不应提交 node_modules、dist、.tools 或 tsbuildinfo。
 
+200 款游戏的官方封面保存在 `public/images/covers/<游戏 ID>.jpg`，随站点一起部署，页面与报告均读取这些本地资源，不再实时请求外部图片服务。新增游戏时需同时放入对应的 JPG 封面；`npm test` 会检查目录中每款游戏的封面是否存在。封面加载失败时仍保留占位提示，报告可以继续生成。
+
 ## 已实现功能
 
 - 原创像素星夜风景、中文衬线标题、深蓝与淡紫视觉；手机、平板与桌面响应式布局，支持减少动态效果。
