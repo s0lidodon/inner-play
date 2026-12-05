@@ -80,7 +80,7 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  const bx=290,bw=650,top=chartY+138;
  [0,25,50,75,100].forEach(v=>{const x=bx+bw*v/100;ctx.textAlign='center';text(String(v),x,chartY+88,21,muted);ctx.setLineDash([3,8]);ctx.strokeStyle='#27364e';ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+8*65-10);ctx.stroke();ctx.setLineDash([])});ctx.textAlign='left';
  dimensions.forEach((d,i)=>{
-  const y=top+i*65;ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(67,y+13,6,0,Math.PI*2);ctx.fill();text(d.name,88,y,25);
+  const y=top+i*65;ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(67,y+13,6,0,Math.PI*2);ctx.fill();text(d.short,88,y,25);
   ([['trait',cyan,'evidence'],['need',lavender,'needEvidence']] as const).forEach(([key,color,evidence],j)=>{const yy=y+j*24;bar(bx,yy,bw,9,'#1d2c44');bar(bx,yy,bw*profile[key][d.id]/100,9,color);ctx.textAlign='right';text(profile[evidence][d.id]?String(profile[key][d.id]):'—',1026,yy-6,20);ctx.textAlign='left'});
  });
  text('0–100 为本模型相对指标，不是准确率或人口百分位。',54,top+540,21,muted);
