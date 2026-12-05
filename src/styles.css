@@ -101,3 +101,5 @@ input::placeholder{opacity:1}
 
 .question-context{line-height:1.9;color:var(--muted);margin-bottom:24px}.question-context:empty{display:none}.pace-options{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.pace-options .option{justify-content:center;padding:16px}.quiz-controls>div{flex-wrap:wrap}
 .option:disabled{opacity:.5;cursor:not-allowed}
+
+.quiz-instructions{margin-bottom:28px;color:var(--muted);line-height:1.9}.quiz-instructions>.eyebrow,.story-intro>.eyebrow{margin-bottom:10px}.quiz-instructions>p:last-child,.story-intro>p:last-child{margin-bottom:0}.story-intro{margin-bottom:32px;padding:20px 24px;border-left:3px solid var(--need);background:var(--surface);line-height:1.9;color:var(--ink)}

@@ -229,7 +229,7 @@ export function questionContext(q: Question, answers: Answers): string {
  const selected=(id:string)=>questions.find(x=>x.id===id)?.options.find(o=>o.id===answers[id])?.text;
  const view=selected('house02'),furniture=selected('house03'),room=selected('house06');
  const activities=Array.isArray(answers.house09)?questions[8].options.filter(o=>o.id!=='6'&&(answers.house09 as string[]).includes(o.id)).map(o=>o.text):[];
- if(q.id==='house01')return '请按平时的自己和第一直觉作答。不必寻找正确答案；除注明多选或程度选择外，每题选一项。若没有合适选项，可以跳过。你继承了一座乡间旧宅。这个夏天，你有一个月的空闲，生活开支也已安排妥当。带着行李，你沿小路来到房子前。';
+ if(q.id==='house01')return '你继承了一座乡间旧宅。这个夏天，你有一个月的空闲，生活开支也已安排妥当。带着行李，你沿小路来到房子前。';
  if(q.id==='house05')return '房子已经熟悉了一些。'+(view&&view!=='其他'?'窗外是'+view+'。':'窗外仍是你第一天想象的景色。')+(furniture&&furniture!=='其他'?'窗边放着'+furniture+'。':'窗边保留着你想象的布置。')+'今天没有任何安排。';
  if(q.id==='house09')return '周末，你沿着小路来到镇上。广场有一块活动告示板，旁边的店铺也都开着。';
  if(q.id==='house12'||q.id==='house16')return activities.length?'你曾在告示板前留意过：'+activities.join('、')+'。这次可以想象其中一项活动。':'';
