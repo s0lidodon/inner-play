@@ -2,7 +2,7 @@ import { dimensions, dimension } from '../data/dimensions';
 import { MODEL_VERSION, SCORE_BOUNDARY, SCORE_MAX } from '../data/scoring-config';
 import { report } from './report';
 import { gameCoverUrl } from './game-cover';
-import type { Match, Profile, Vector } from '../types';
+import type { Match, Profile } from '../types';
 
 const ink='#f3ecdf', muted='#b5bfd6', cyan='#9bd9e4', lavender='#beb0f4', gold='#f5d58a';
 const serif='"Songti SC", "SimSun", serif', sans='"Microsoft YaHei", "PingFang SC", sans-serif';
@@ -63,15 +63,18 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  text(`此刻的我：${(profile.needTop.length?profile.needTop:profile.top).slice(0,3).map(d=>dimension(d).short).join(' · ')||'等待发现'}`,54,232,27);
  const cx=270,cy=625,radius=140;
  const point=(i:number,value:number)=>{const a=i*Math.PI/4-Math.PI/2;return [cx+Math.cos(a)*radius*value/SCORE_BOUNDARY,cy+Math.sin(a)*radius*value/SCORE_BOUNDARY] as const};
- const polygon=(values:number[],stroke:string,fill?:string)=>{
+ const polygon=(values:number[],stroke?:string,fill?:string)=>{
   ctx.beginPath();values.forEach((v,i)=>{const [x,y]=point(i,v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();
-  if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=stroke;ctx.stroke();
+  if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
  };
  ctx.lineWidth=1;[25,50,75,SCORE_BOUNDARY].forEach(v=>polygon(dimensions.map(()=>v),overflow&&v===SCORE_BOUNDARY?'#9b885d':'#354962'));
  dimensions.forEach((d,i)=>{const [x,y]=point(i,SCORE_BOUNDARY);ctx.strokeStyle='#354962';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();const [tx,ty]=point(i,197/radius*SCORE_BOUNDARY);ctx.textAlign='center';text(d.short,tx,ty-13,24,Math.max(profile.trait[d.id],profile.need[d.id])>SCORE_BOUNDARY?gold:ink);});ctx.textAlign='left';
- const plot=(values:Vector,color:string,dashed:boolean)=>{ctx.lineWidth=3;ctx.setLineDash(dashed?[8,6]:[]);polygon(dimensions.map(d=>values[d.id]),color,dashed?undefined:'rgba(190,176,244,.16)');ctx.setLineDash([])};
- plot(profile.trait,cyan,true);plot(profile.need,lavender,false);
- for(const layer of ['trait','need'] as const)dimensions.forEach((d,i)=>{const value=profile[layer][d.id];if(value<=SCORE_BOUNDARY)return;const [x,y]=point(i,value),[bx,by]=point(i,SCORE_BOUNDARY);ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle=gold;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();});
+ const needPoints=dimensions.map(d=>profile.need[d.id]),traitPoints=dimensions.map(d=>profile.trait[d.id]);
+ ctx.save();ctx.lineJoin='round';
+ polygon(needPoints,undefined,'rgba(190,176,244,.16)');polygon(traitPoints,undefined,'rgba(155,217,228,.11)');
+ ctx.lineWidth=5.5;polygon(needPoints,lavender);ctx.lineWidth=3;polygon(traitPoints,cyan);
+ for(const layer of ['need','trait'] as const)dimensions.forEach((d,i)=>{const evidence=layer==='trait'?profile.evidence:profile.needEvidence;if(!evidence[d.id])return;const value=profile[layer][d.id],[x,y]=point(i,value),color=layer==='trait'?cyan:lavender;if(value>SCORE_BOUNDARY){ctx.strokeStyle=gold;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.stroke();}ctx.fillStyle=layer==='need'?'#0e1930':color;ctx.strokeStyle=color;ctx.lineWidth=layer==='need'?2:1;ctx.beginPath();ctx.arc(x,y,layer==='need'?5:3.2,0,Math.PI*2);ctx.fill();ctx.stroke();});
+ ctx.restore();
  bar(60,845,32,6,cyan);text('平时喜欢的体验',104,833,20,muted);
  bar(290,845,32,6,lavender);text('最近想要的体验',334,833,20,muted);
  let sy=432;sy+=paragraph(r.title,536,sy,490,39,ink,54,true)+24;

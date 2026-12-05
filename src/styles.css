@@ -35,7 +35,7 @@
 .quiz-scene>div{background:#0e1930eb;padding:15px;left:12px;right:12px;bottom:12px}
 .preview-art>span{background:#0e1930e8;padding:8px 12px}
 .round-icon{border-radius:0;color:var(--green)}
-.chart-legend i{border-color:var(--need)}.chart-legend span:last-child i{border-color:var(--trait)}
+.chart-legend i{border-color:var(--need)}.chart-legend span:last-child i{border-color:var(--trait);border-top-style:solid}
 select{background-color:var(--paper);background-image:none;appearance:auto;padding-right:12px}
 input::placeholder{opacity:1}
 .toast{background:var(--raised);border:1px solid var(--green);color:var(--ink)}
