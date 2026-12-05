@@ -70,13 +70,13 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  dimensions.forEach((d,i)=>{const [x,y]=point(i,100);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();const [tx,ty]=point(i,127);ctx.textAlign='center';text(d.short,tx,ty-13,24);});ctx.textAlign='left';
  const plot=(values:Vector,color:string,dashed:boolean)=>{ctx.lineWidth=3;ctx.setLineDash(dashed?[8,6]:[]);polygon(dimensions.map(d=>values[d.id]),color,dashed?undefined:'rgba(190,176,244,.16)');ctx.setLineDash([])};
  plot(profile.trait,cyan,true);plot(profile.need,lavender,false);
- bar(100,845,32,6,cyan);text('体验偏好',144,833,20,muted);
- bar(300,845,32,6,lavender);text('当下需求',344,833,20,muted);
+ bar(60,845,32,6,cyan);text('平时喜欢的体验',104,833,20,muted);
+ bar(290,845,32,6,lavender);text('最近想要的体验',334,833,20,muted);
  let sy=432;sy+=paragraph(r.title,536,sy,490,39,ink,54,true)+24;
  paragraph(r.text,536,sy,490,25,muted,39);
- rule(chartY-35);text('八维偏好与当下需求',54,chartY,42,ink,true);
- bar(655,chartY+19,30,8,cyan);text('体验偏好',697,chartY+9,21,muted);
- bar(853,chartY+19,30,8,lavender);text('当下需求',895,chartY+9,21,muted);
+ rule(chartY-35);text('喜欢什么，想要什么',54,chartY,42,ink,true);
+ bar(568,chartY+19,30,8,cyan);text('平时喜欢的体验',610,chartY+9,21,muted);
+ bar(810,chartY+19,30,8,lavender);text('最近想要的体验',852,chartY+9,21,muted);
  const bx=290,bw=650,top=chartY+138;
  [0,25,50,75,100].forEach(v=>{const x=bx+bw*v/100;ctx.textAlign='center';text(String(v),x,chartY+88,21,muted);ctx.setLineDash([3,8]);ctx.strokeStyle='#27364e';ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+8*65-10);ctx.stroke();ctx.setLineDash([])});ctx.textAlign='left';
  dimensions.forEach((d,i)=>{
@@ -85,7 +85,7 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  });
  text('0–100 为本模型相对指标，不是准确率或人口百分位。',54,top+540,21,muted);
  rule(gamesY-35);text('今晚，给自己一场温柔的冒险',54,gamesY,43,ink,true);
- text('结合体验偏好、当下需求与已填写的游玩状态',54,gamesY+66,23,lavender);
+ text('结合你平时喜欢的、最近想要的，以及现在的精力',54,gamesY+66,23,lavender);
  let y=gamesY+140;
  if(matchingNotes)y+=paragraph(matchingNotes,54,y,972,23,muted,34)+30;
  matches.forEach((m,i)=>{
@@ -104,7 +104,7 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  });
  ctx.textAlign='center';text('也来发现适合你的游戏',540,y+24,38,ink,true);
  text('s0lidodon.github.io/inner-play/',540,y+90,25,cyan);
- text('体验偏好会变化，这只是一次探索的起点。',540,y+146,22,muted);
+ text('喜欢的体验会变化，这只是一次探索的起点。',540,y+146,22,muted);
  text(`仅用于自我探索，非临床测验或医学建议 · 模型 ${MODEL_VERSION}`,540,y+186,19,muted);
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('图片生成失败，请重试。')),'image/png'));
 }

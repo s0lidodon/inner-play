@@ -115,7 +115,7 @@ test('new needs change recommendations without changing journey preference and s
  assert.deepEqual(a.trait,b.trait);assert.notDeepEqual(recommend(a).now.map(m=>m.game.id),recommend(b).now.map(m=>m.game.id));
  const needsOnly=score({journey34:['6']});assert.deepEqual(needsOnly.top,[]);assert.equal(recommend(needsOnly).now.length,3);
  assert.deepEqual(matchingVector(needsOnly),needsOnly.need);assert.deepEqual(matchingVector(score(persona('creation'))),score(persona('creation')).trait);
- assert.match(report(needsOnly).text,/体验偏好还没有足够线索/);
+ assert.match(report(needsOnly).text,/还不太清楚你平时喜欢什么/);
 });
 
 test('low energy and retry tolerance favor lower loads across all recommendation groups',()=>{

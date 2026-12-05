@@ -38,8 +38,8 @@ for(const failure of ['none','one','all','timeout'] as const){
    t.mock.timers.tick(20000);
   }
   assert.equal(await pending,output);
-  assert.ok(texts.includes('八维偏好与当下需求'));
-  assert.ok(texts.includes('体验偏好')&&texts.includes('当下需求'));
+  assert.ok(texts.includes('喜欢什么，想要什么'));
+  assert.ok(texts.includes('平时喜欢的体验')&&texts.includes('最近想要的体验'));
   assert.ok(!texts.some(t=>/私密的自填内容/.test(t)));
   assert.deepEqual(drawn,['./images/pixel-night.webp',...matches.map(m=>gameCoverUrl(m.game.id)).filter(url=>!failed.has(url))]);
   assert.equal(texts.filter(value=>value==='封面暂时无法加载').length,failed.size);
