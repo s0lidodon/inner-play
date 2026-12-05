@@ -103,3 +103,11 @@ input::placeholder{opacity:1}
 .option:disabled{opacity:.5;cursor:not-allowed}
 
 .quiz-instructions{margin-bottom:28px;color:var(--muted);line-height:1.9}.quiz-instructions>.eyebrow,.story-intro>.eyebrow{margin-bottom:10px}.quiz-instructions>p:last-child,.story-intro>p:last-child{margin-bottom:0}.story-intro{margin-bottom:32px;padding:20px 24px;border-left:3px solid var(--need);background:var(--surface);line-height:1.9;color:var(--ink)}
+
+/* Keep the four report actions visible as a single, touch-friendly group. */
+.report-actions{display:flex;flex-direction:column;align-items:stretch;gap:18px;margin:24px 0 48px;padding:24px;border:1px solid #536486;border-radius:10px;background:#192740;box-shadow:0 8px 24px #0002}
+.report-actions>span{font-size:14px;line-height:1.7}.report-actions>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.report-actions>div>button{display:flex;justify-content:center;align-items:center;gap:10px;min-height:54px;padding:14px 16px;border:1px solid #7e8eaf;border-radius:6px;background:#263650;color:#f3ecdf;font-size:16px;font-weight:600;line-height:1.5;cursor:pointer}
+.report-actions>div>button:hover:not(:disabled){background:#344867;border-color:#b9c8e9}.report-actions>div>button:focus-visible{outline:3px solid #d6dbff;outline-offset:4px}.report-actions>div>button svg{width:20px;height:20px;flex-shrink:0}
+.report-actions>div>.report-save-button{background:#b4aff0;border-color:#d4d0ff;color:#101b30;box-shadow:0 3px 0 #7774aa}.report-actions>div>.report-save-button:hover:not(:disabled){background:#cbc6ff;border-color:#e2dfff}
+@media(max-width:600px){.report-actions{padding:18px 14px;gap:16px}.report-actions>span{font-size:13px}.report-actions>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.report-actions>div>button{padding:12px 8px;font-size:15px;min-height:54px}}
