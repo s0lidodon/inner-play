@@ -20,9 +20,9 @@ function loadImage(src: string, label: string): Promise<HTMLImageElement> {
 
 // Render directly at export resolution: independent of viewport, scroll and chart animations.
 export async function createReportImage(profile: Profile, matches: Match[]): Promise<Blob> {
- const [hero,...covers]=await Promise.all([
+ const [hero,covers]=await Promise.all([
   loadImage('./images/pixel-night.webp','报告背景'),
-  ...matches.map(m=>loadImage(gameCoverUrl(m.game.id),`${m.game.name}的官方封面`)),
+  Promise.all(matches.map(m=>loadImage(gameCoverUrl(m.game.id),`${m.game.name}的官方封面`).catch(()=>null))),
  ]);
  await document.fonts.ready;
  const canvas=document.createElement('canvas');canvas.width=1080;
@@ -85,8 +85,13 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  let y=gamesY+140;
  matches.forEach((m,i)=>{
   const cover=covers[i],row=rows[i],w=470,h=470*215/460;
-  const scale=Math.min(w/cover.width,h/cover.height);
-  ctx.drawImage(cover,54+(w-cover.width*scale)/2,y+(h-cover.height*scale)/2,cover.width*scale,cover.height*scale);
+  if(cover){
+   const scale=Math.min(w/cover.width,h/cover.height);
+   ctx.drawImage(cover,54+(w-cover.width*scale)/2,y+(h-cover.height*scale)/2,cover.width*scale,cover.height*scale);
+  }else{
+   ctx.fillStyle='#1d2c44';ctx.fillRect(54,y,w,h);
+   ctx.textAlign='center';text('封面暂时无法加载',54+w/2,y+h/2-13,26,muted);ctx.textAlign='left';
+  }
   let ty=y;row.title.forEach(line=>{text(line,566,ty,36,ink,true);ty+=48});ty+=15;
   row.description.forEach(line=>{text(line,566,ty,26,muted);ty+=40});ty+=15;
   row.risk.forEach(line=>{text(line,566,ty,21,muted);ty+=31});
