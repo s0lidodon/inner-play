@@ -19,7 +19,7 @@ function persona(primary:Dimension):Answers{
 }
 
 test('v3 has 36 unique questions, 22 journey questions, 14 recent questions and 193 options',()=>{
- assert.equal(MODEL_VERSION,'3.0.0');
+ assert.equal(MODEL_VERSION,'3.1.0');
  assert.deepEqual(questions.map(q=>q.id),Array.from({length:36},(_,i)=>'journey'+String(i+1).padStart(2,'0')));
  assert.equal(questions.filter(q=>q.section==='journey').length,22);
  assert.equal(questions.filter(q=>q.section==='recent').length,14);
@@ -149,6 +149,7 @@ test('storage resumes v3, resets all earlier question banks, keeps feedback and 
  const feedback=[{id:'kept',gameId:'1055540',date:'2026-12-05',before:[3,3,3,3],after:[4,4,4,4],expected:'是',tired:'否',ended:'是'}];
  const data={...fresh(),answers:{...persona('creation'),journey23:{text:'自己的音乐'},journey34:['0','5']},index:35,completed:true,feedback};
  assert.ok(saveStorage(data));assert.deepEqual(readStorage(),data);
+ memory.set(STORAGE_KEY,JSON.stringify({...data,version:'3.0.0'}));assert.deepEqual(readStorage(),data);
  for(const version of ['1.0.0','1.1.0','2.0.0','2.1.0']){
   memory.set(STORAGE_KEY,JSON.stringify({...data,version}));assert.deepEqual(readStorage(),{...fresh(),feedback});
  }

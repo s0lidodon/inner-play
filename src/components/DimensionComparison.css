@@ -24,6 +24,15 @@
 .comparison-value{font-size:11px;line-height:1;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
 .comparison-tooltip{position:absolute;right:0;bottom:calc(100% - 8px);z-index:3;display:grid;gap:5px;max-width:100%;padding:12px 15px;border:1px solid var(--line);border-radius:7px;background:var(--raised);color:var(--ink);font-size:12px;line-height:1.5;pointer-events:none}
 .comparison-tooltip strong{font-weight:500}
+.comparison-bonus-zone{position:absolute;left:83.333333%;right:0;top:0;bottom:0;background:#e8c57808}
+.comparison-guides .comparison-boundary{border-color:#e8c57870;border-left-style:solid}
+.has-breakthrough .comparison-fill{background:linear-gradient(90deg,#baa56e,#f5d58a);box-shadow:0 0 12px #e8c57830}
+.has-breakthrough .comparison-value{color:#f5d58a;font-weight:600}
+.breakthrough-card{margin:22px auto 0;max-width:390px;padding:17px 20px;border:1px solid #e8c57860;border-radius:8px;background:linear-gradient(120deg,#e8c57814,#e8c57804);color:var(--muted);font-size:13px;line-height:1.8}
+.breakthrough-card strong{display:flex;align-items:center;gap:8px;color:#f5d58a;font-size:16px;font-weight:500}
+.breakthrough-card p{margin:8px 0}
+.breakthrough-card b{color:#f5d58a;font-size:20px;font-variant-numeric:tabular-nums}
+.breakthrough-card small{display:block;font-size:12px}
 @keyframes comparison-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:480px){.dimension-comparison{--comparison-label:88px;--comparison-value:24px;--comparison-gap:8px}.comparison-name{gap:6px;font-size:11px}.comparison-legend{gap:16px;font-size:11px}.comparison-row{padding:14px 0}.comparison-axis{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.comparison-fill{animation:none}}
