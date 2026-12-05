@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Download } from './Icons';
 import { createReportImage } from '../lib/report-image';
 import type { Match, Profile } from '../types';
-import type { ReportDisplay } from '../lib/report-display';
 
-export function SaveReport({profile,matches,display,onNotice}:{profile:Profile;matches:Match[];display?:ReportDisplay;onNotice:(message:string)=>void}) {
+export function SaveReport({profile,matches,onNotice}:{profile:Profile;matches:Match[];onNotice:(message:string)=>void}) {
  const [busy,setBusy]=useState(false),[url,setUrl]=useState('');
  const dialog=useRef<HTMLDialogElement>(null),lock=useRef(false);
  useEffect(()=>{if(url)dialog.current?.showModal();return()=>{if(url)URL.revokeObjectURL(url)}},[url]);
@@ -12,7 +11,7 @@ export function SaveReport({profile,matches,display,onNotice}:{profile:Profile;m
  const save=async()=>{
   if(lock.current)return;lock.current=true;setBusy(true);
   try {
-   const blob=await createReportImage(profile,matches,display),next=URL.createObjectURL(blob);
+   const blob=await createReportImage(profile,matches),next=URL.createObjectURL(blob);
    setUrl(next);
    const link=document.createElement('a');link.href=next;link.download=filename;document.body.append(link);link.click();link.remove();
    onNotice('报告长图已生成。若未自动下载，可在预览中保存图片。');

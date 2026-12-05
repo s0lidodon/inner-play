@@ -1,9 +1,8 @@
 import { dimensions, dimension } from '../data/dimensions';
-import { MODEL_VERSION } from '../data/scoring-config';
+import { MODEL_VERSION, SCORE_BOUNDARY, SCORE_MAX } from '../data/scoring-config';
 import { report } from './report';
 import { gameCoverUrl } from './game-cover';
 import type { Match, Profile, Vector } from '../types';
-import type { ReportDisplay } from './report-display';
 
 const ink='#f3ecdf', muted='#b5bfd6', cyan='#9bd9e4', lavender='#beb0f4', gold='#f5d58a';
 const serif='"Songti SC", "SimSun", serif', sans='"Microsoft YaHei", "PingFang SC", sans-serif';
@@ -20,8 +19,8 @@ function loadImage(src: string, label: string): Promise<HTMLImageElement> {
 }
 
 // Render directly at export resolution: independent of viewport, scroll and chart animations.
-export async function createReportImage(profile: Profile, matches: Match[], display:ReportDisplay=profile): Promise<Blob> {
- const bonus=display.breakthrough,max=bonus?120:100;
+export async function createReportImage(profile: Profile, matches: Match[]): Promise<Blob> {
+ const overflow=[...Object.values(profile.trait),...Object.values(profile.need)].some(v=>v>SCORE_BOUNDARY),max=overflow?SCORE_MAX:SCORE_BOUNDARY;
  const [hero,covers]=await Promise.all([
   loadImage('./images/pixel-night.webp','报告背景'),
   Promise.all(matches.map(m=>loadImage(gameCoverUrl(m.game.id),`${m.game.name}的官方封面`).catch(()=>null))),
@@ -37,7 +36,7 @@ export async function createReportImage(profile: Profile, matches: Match[], disp
  };
  const r=report(profile);
  font(25);const summaryLines=lines(r.text,490);
- const summaryHeight=Math.max(420,summaryLines.length*39+150)+(bonus?110:0);
+ const summaryHeight=Math.max(420,summaryLines.length*39+150);
  const chartY=420+summaryHeight+55, gamesY=chartY+760;
  const rows=matches.map(m=>{
   font(36,true);const title=lines(m.game.name,460);
@@ -62,37 +61,32 @@ export async function createReportImage(profile: Profile, matches: Match[], disp
  text('心 灵 游 境',54,40,30,ink,true);text('I N N E R  P L A Y',54,84,16,lavender);
  text('我的内心星图',54,140,64,ink,true);
  text(`此刻的我：${(profile.needTop.length?profile.needTop:profile.top).slice(0,3).map(d=>dimension(d).short).join(' · ')||'等待发现'}`,54,232,27);
- const cx=270,cy=625,radius=bonus?140:155;
- const point=(i:number,value:number)=>{const a=i*Math.PI/4-Math.PI/2;return [cx+Math.cos(a)*radius*value/100,cy+Math.sin(a)*radius*value/100] as const};
+ const cx=270,cy=625,radius=140;
+ const point=(i:number,value:number)=>{const a=i*Math.PI/4-Math.PI/2;return [cx+Math.cos(a)*radius*value/SCORE_BOUNDARY,cy+Math.sin(a)*radius*value/SCORE_BOUNDARY] as const};
  const polygon=(values:number[],stroke:string,fill?:string)=>{
   ctx.beginPath();values.forEach((v,i)=>{const [x,y]=point(i,v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();
   if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=stroke;ctx.stroke();
  };
- ctx.lineWidth=1;[25,50,75,100].forEach(v=>polygon(dimensions.map(()=>v),bonus&&v===100?'#9b885d':'#354962'));
- dimensions.forEach((d,i)=>{const [x,y]=point(i,100);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();const [tx,ty]=point(i,197/radius*100);ctx.textAlign='center';text(d.short,tx,ty-13,24,bonus?.dimension===d.id?gold:ink);});ctx.textAlign='left';
+ ctx.lineWidth=1;[25,50,75,SCORE_BOUNDARY].forEach(v=>polygon(dimensions.map(()=>v),overflow&&v===SCORE_BOUNDARY?'#9b885d':'#354962'));
+ dimensions.forEach((d,i)=>{const [x,y]=point(i,SCORE_BOUNDARY);ctx.strokeStyle='#354962';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();const [tx,ty]=point(i,197/radius*SCORE_BOUNDARY);ctx.textAlign='center';text(d.short,tx,ty-13,24,Math.max(profile.trait[d.id],profile.need[d.id])>SCORE_BOUNDARY?gold:ink);});ctx.textAlign='left';
  const plot=(values:Vector,color:string,dashed:boolean)=>{ctx.lineWidth=3;ctx.setLineDash(dashed?[8,6]:[]);polygon(dimensions.map(d=>values[d.id]),color,dashed?undefined:'rgba(190,176,244,.16)');ctx.setLineDash([])};
- plot(display.trait,cyan,true);plot(display.need,lavender,false);
- if(bonus){const i=dimensions.findIndex(d=>d.id===bonus.dimension),[x,y]=point(i,bonus.value),[bx,by]=point(i,100);ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle=gold;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();}
+ plot(profile.trait,cyan,true);plot(profile.need,lavender,false);
+ for(const layer of ['trait','need'] as const)dimensions.forEach((d,i)=>{const value=profile[layer][d.id];if(value<=SCORE_BOUNDARY)return;const [x,y]=point(i,value),[bx,by]=point(i,SCORE_BOUNDARY);ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle=gold;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();});
  bar(60,845,32,6,cyan);text('平时喜欢的体验',104,833,20,muted);
  bar(290,845,32,6,lavender);text('最近想要的体验',334,833,20,muted);
  let sy=432;sy+=paragraph(r.title,536,sy,490,39,ink,54,true)+24;
  paragraph(r.text,536,sy,490,25,muted,39);
- if(bonus){
-  text(`星光彩蛋 · ${dimension(bonus.dimension).short}突破边界`,54,chartY-132,29,gold,true);
-  text(`${bonus.layer==='trait'?'平时喜欢的体验':'最近想要的体验'}：展示值 ${bonus.value} · 原始分数 ${bonus.original}`,54,chartY-91,23,gold);
-  text('仅为趣味展示加成，不影响游戏推荐；雷达图最外圈为 100。',54,chartY-57,20,muted);
- }
  rule(chartY-35);text('喜欢什么，想要什么',54,chartY,42,ink,true);
  bar(568,chartY+19,30,8,cyan);text('平时喜欢的体验',610,chartY+9,21,muted);
  bar(810,chartY+19,30,8,lavender);text('最近想要的体验',852,chartY+9,21,muted);
  const bx=290,bw=650,top=chartY+138;
- if(bonus){ctx.fillStyle='#e8c57808';ctx.fillRect(bx+bw*100/max,top-12,bw*(max-100)/max,8*65+2)}
- (bonus?[0,25,50,75,100,120]:[0,25,50,75,100]).forEach(v=>{const x=bx+bw*v/max;ctx.textAlign='center';text(String(v),x,chartY+88,21,muted);ctx.setLineDash(bonus&&v===100?[]:[3,8]);ctx.strokeStyle=bonus&&v===100?'#9b885d':'#27364e';ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+8*65-10);ctx.stroke();ctx.setLineDash([])});ctx.textAlign='left';
+ if(overflow){ctx.fillStyle='#e8c57808';ctx.fillRect(bx+bw*SCORE_BOUNDARY/max,top-12,bw*(max-SCORE_BOUNDARY)/max,8*65+2)}
+ (overflow?[0,25,50,75,SCORE_BOUNDARY,SCORE_MAX]:[0,25,50,75,SCORE_BOUNDARY]).forEach(v=>{const x=bx+bw*v/max;ctx.textAlign='center';text(String(v),x,chartY+88,21,muted);ctx.setLineDash(overflow&&v===SCORE_BOUNDARY?[]:[3,8]);ctx.strokeStyle=overflow&&v===SCORE_BOUNDARY?'#9b885d':'#27364e';ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+8*65-10);ctx.stroke();ctx.setLineDash([])});ctx.textAlign='left';
  dimensions.forEach((d,i)=>{
   const y=top+i*65;ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(67,y+13,6,0,Math.PI*2);ctx.fill();text(d.short,88,y,25);
-  ([['trait',cyan,'evidence'],['need',lavender,'needEvidence']] as const).forEach(([key,color,evidence],j)=>{const yy=y+j*24,boosted=bonus?.dimension===d.id&&bonus.layer===key;bar(bx,yy,bw,9,'#1d2c44');bar(bx,yy,bw*display[key][d.id]/max,9,boosted?gold:color);ctx.textAlign='right';text(profile[evidence][d.id]?String(display[key][d.id]):'—',1026,yy-6,20,boosted?gold:ink);ctx.textAlign='left'});
+  ([['trait',cyan,'evidence'],['need',lavender,'needEvidence']] as const).forEach(([key,color,evidence],j)=>{const yy=y+j*24,value=profile[key][d.id],outside=value>SCORE_BOUNDARY;bar(bx,yy,bw,9,'#1d2c44');bar(bx,yy,bw*value/max,9,outside?gold:color);ctx.textAlign='right';text(profile[evidence][d.id]?String(value):'—',1026,yy-6,20,outside?gold:ink);ctx.textAlign='left'});
  });
- text('0–100 为本模型相对指标，不是准确率或人口百分位。',54,top+540,21,muted);
+ text('100 为参考外圈，最高 120；分数不是能力或人口百分位。',54,top+540,21,muted);
  rule(gamesY-35);text('今晚，给自己一场温柔的冒险',54,gamesY,43,ink,true);
  text('结合你平时喜欢的、最近想要的，以及现在的精力',54,gamesY+66,23,lavender);
  let y=gamesY+140;

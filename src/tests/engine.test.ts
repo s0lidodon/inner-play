@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { questions, questionContext, questionOptions } from '../data/questions';
 import { dimensions } from '../data/dimensions';
 import { games } from '../data/games';
-import { MODEL_VERSION } from '../data/scoring-config';
+import { MODEL_VERSION, SCORE_MAX } from '../data/scoring-config';
 import { score, isAnswered } from '../lib/scoring';
 import { rank, recommend, matchingVector } from '../lib/matching';
 import { report } from '../lib/report';
@@ -19,7 +19,7 @@ function persona(primary:Dimension):Answers{
 }
 
 test('v3 has 36 unique questions, 22 journey questions, 14 recent questions and 193 options',()=>{
- assert.equal(MODEL_VERSION,'3.1.0');
+ assert.equal(MODEL_VERSION,'3.2.0');
  assert.deepEqual(questions.map(q=>q.id),Array.from({length:36},(_,i)=>'journey'+String(i+1).padStart(2,'0')));
  assert.equal(questions.filter(q=>q.section==='journey').length,22);
  assert.equal(questions.filter(q=>q.section==='recent').length,14);
@@ -33,7 +33,7 @@ test('multi-select validation limits two choices, rejects duplicates and keeps o
  for(const value of [[],['0','1','2'],['0','0'],['6','0'],['invalid'],'0'])assert.equal(isAnswered(escape,value),false);
  for(const value of [['0'],['0','1'],['6']])assert.equal(isAnswered(escape,value),true);
  assert.equal(isAnswered(needs,['0','6']),true);
- assert.equal(score({journey33:['0','4']}).need.sanctuary,100);
+ assert.equal(score({journey33:['0','4']}).need.sanctuary,76);
  assert.equal(score({journey33:['0','4']}).needEvidence.sanctuary,1);
  assert.deepEqual(score({journey33:['0','1','2']}),score({}));
 });
@@ -65,16 +65,16 @@ test('story recalls current choices and handles solo or unanswered companion wit
  assert.match(questionContext(questions[22],{}),/最近两周/);
  assert.equal(questionOptions(questions[15],{journey02:'4'})[2].text,'独自听湖声');
  const solo=score({journey02:'4',journey16:'2',journey22:'3'}),together=score({journey02:'0',journey16:'2',journey22:'3'}),unknown=score({journey16:'2',journey22:'3'});
- assert.equal(solo.trait.connection,0);assert.equal(solo.trait.sanctuary,100);assert.equal(solo.trait.autonomy,50);
- assert.equal(together.trait.connection,100);assert.equal(together.trait.autonomy,0);assert.deepEqual(unknown.top,[]);
+ assert.equal(solo.trait.connection,0);assert.equal(solo.trait.sanctuary,76);assert.equal(solo.trait.autonomy,64);
+ assert.equal(together.trait.connection,85);assert.equal(together.trait.autonomy,0);assert.deepEqual(unknown.top,[]);
 });
 
 test('trait and recent needs are independent, including missing evidence and graded autonomy',()=>{
  const base=score(persona('mastery')),recent=score({...persona('mastery'),journey34:['0','6'],journey25:'0'});
  assert.deepEqual(recent.trait,base.trait);assert.deepEqual(recent.evidence,base.evidence);
- assert.equal(base.needEvidence.sanctuary,0);assert.equal(recent.need.sanctuary,100);assert.equal(recent.need.connection,100);
- const one=score({journey06:'4'});assert.equal(one.trait.sanctuary,100);assert.equal(one.evidence.sanctuary,1);assert.equal(one.evidence.meaning,0);
- assert.deepEqual(['0','1','2','3'].map(id=>score({journey29:id}).need.autonomy),[0,33,67,100]);
+ assert.equal(base.needEvidence.sanctuary,0);assert.equal(recent.need.sanctuary,76);assert.equal(recent.need.connection,76);
+ const one=score({journey06:'4'});assert.equal(one.trait.sanctuary,76);assert.equal(one.evidence.sanctuary,1);assert.equal(one.evidence.meaning,0);
+ assert.deepEqual(['0','1','2','3'].map(id=>score({journey29:id}).need.autonomy),[0,49,64,76]);
  assert.equal(score({journey29:'0'}).needEvidence.autonomy,1);
 });
 
@@ -105,7 +105,7 @@ test('eight preference patterns remain distinct and recommendation reasons use a
   signatures.add(r.now.map(m=>m.game.id).join(','));
   assert.equal(all.length,8);assert.equal(new Set(all.map(m=>m.game.id)).size,8);assert.deepEqual(r,recommend(p));
   for(const m of all)for(const reason of m.reasons){assert.ok(vector[reason]>0);assert.ok(m.game.dimensions[reason]>=3);}
-  for(const value of [...Object.values(p.trait),...Object.values(p.need)])assert.ok(value>=0&&value<=100);
+  for(const value of [...Object.values(p.trait),...Object.values(p.need)])assert.ok(value>=0&&value<=SCORE_MAX);
  }
  assert.ok(signatures.size>=6);
 });
@@ -149,7 +149,7 @@ test('storage resumes v3, resets all earlier question banks, keeps feedback and 
  const feedback=[{id:'kept',gameId:'1055540',date:'2026-12-05',before:[3,3,3,3],after:[4,4,4,4],expected:'是',tired:'否',ended:'是'}];
  const data={...fresh(),answers:{...persona('creation'),journey23:{text:'自己的音乐'},journey34:['0','5']},index:35,completed:true,feedback};
  assert.ok(saveStorage(data));assert.deepEqual(readStorage(),data);
- memory.set(STORAGE_KEY,JSON.stringify({...data,version:'3.0.0'}));assert.deepEqual(readStorage(),data);
+ for(const version of ['3.0.0','3.1.0']){memory.set(STORAGE_KEY,JSON.stringify({...data,version}));assert.deepEqual(readStorage(),data);}
  for(const version of ['1.0.0','1.1.0','2.0.0','2.1.0']){
   memory.set(STORAGE_KEY,JSON.stringify({...data,version}));assert.deepEqual(readStorage(),{...fresh(),feedback});
  }
