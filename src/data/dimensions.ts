@@ -12,7 +12,10 @@ export const dimensions = [
 export const emptyVector = (): Vector => Object.fromEntries(dimensionIds.map(id=>[id,0])) as Vector;
 export const dimension = (id: string) => dimensions.find(d=>d.id===id)!;
 export const sections = [
-  {title:'走进你的内心世界', subtitle:'暂时放下日常，跟随直觉走一小段路。', scene:'forest'},
-  {title:'你与世界相处的方式', subtitle:'没有理想答案，只需要想一想平时的你。', scene:'garden'},
+  {title:'初到旧宅', subtitle:'带着行李，来到属于你的一个月。', scene:'forest'},
+  {title:'没有安排的一天', subtitle:'在熟悉一点的房子里，按自己的心意生活。', scene:'forest'},
+  {title:'周末的小镇', subtitle:'沿着小路，看看镇上的生活。', scene:'garden'},
+  {title:'自己的节奏', subtitle:'想象那些愿意投入的小事。', scene:'garden'},
+  {title:'离开与回望', subtitle:'一个月过去了，什么值得带走？', scene:'forest'},
   {title:'最近的你', subtitle:'看看过去一至两周，也听听此刻真正的需要。', scene:'sea'},
 ];

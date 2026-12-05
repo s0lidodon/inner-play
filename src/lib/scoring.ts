@@ -4,6 +4,8 @@ import { scoringConfig } from '../data/scoring-config';
 import { dimensionIds, type Answers, type Profile, type Dimension, type Vector } from '../types';
 export function isAnswered(q: typeof questions[number], answer: Answers[string] | undefined): boolean {
  if(q.type==='state') return typeof answer==='object'&&!Array.isArray(answer)&&answer!==null&&[answer.state,answer.need].every(v=>Number.isInteger(v)&&v>=0&&v<=4);
+ if(q.type==='pace') return typeof answer==='number'&&Number.isInteger(answer)&&answer>=1&&answer<=10;
+ if(q.type==='multi') return Array.isArray(answer)&&answer.length>0&&answer.length<=(q.maxSelections??2)&&new Set(answer).size===answer.length&&answer.every(id=>q.options.some(o=>o.id===id))&&(!q.exclusiveOption||!answer.includes(q.exclusiveOption)||answer.length===1);
  return typeof answer==='string'&&q.options.some(o=>o.id===answer);
 }
 export function score(answers: Answers): Profile {
@@ -12,8 +14,8 @@ export function score(answers: Answers): Profile {
  for(const q of questions){
   const a=answers[q.id]; if(!isAnswered(q,a))continue; answered++;
   if(q.layer==='trait'){
-   const option=q.options.find(o=>o.id===a)!;
-   for(const d of dimensionIds){const max=Math.max(...q.options.map(o=>o.weights[d]??0)); if(max){earned[d]+=option.weights[d]??0; possible[d]+=max;evidence[d]++;}}
+   const selected=q.options.filter(o=>Array.isArray(a)?a.includes(o.id):o.id===a);
+   for(const d of dimensionIds){const max=Math.max(...q.options.map(o=>o.weights[d]??0)); if(max){earned[d]+=Math.max(...selected.map(o=>o.weights[d]??0)); possible[d]+=max;evidence[d]++;}}
   } else if(q.layer==='state'&&q.dimension&&typeof a==='object'&&!Array.isArray(a)){
    state[q.dimension]=a.state*25;explicit[q.dimension]=a.need*25;stateAnswered++;
   }

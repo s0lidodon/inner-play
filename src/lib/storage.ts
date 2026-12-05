@@ -7,7 +7,8 @@ export interface Saved { version:string; answers:Answers; index:number; complete
 export const fresh = ():Saved=>({version:MODEL_VERSION,answers:{},index:0,completed:false,feedback:[]});
 export function readStorage():Saved {
  try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return fresh();const data=JSON.parse(raw);
- if(![MODEL_VERSION,'1.0.0'].includes(data.version)||typeof data.answers!=='object'||!data.answers)return fresh();
+ if(![MODEL_VERSION,'1.0.0','1.1.0'].includes(data.version)||typeof data.answers!=='object'||!data.answers)return fresh();
+ if(data.version!==MODEL_VERSION)return {...fresh(),feedback:Array.isArray(data.feedback)?data.feedback.filter((f:Feedback)=>typeof f?.gameId==='string'&&Array.isArray(f.before)&&Array.isArray(f.after)):[]};
  const answers:Answers={}; for(const q of questions)if(isAnswered(q,data.answers[q.id]))answers[q.id]=data.answers[q.id];
  return {version:MODEL_VERSION,answers,index:Number.isInteger(data.index)?Math.max(0,Math.min(questions.length-1,data.index)):0,completed:(data.completed===true||data.index>=questions.length)&&questions.filter(q=>!q.skippable).every(q=>isAnswered(q,answers[q.id])),feedback:Array.isArray(data.feedback)?data.feedback.filter((f:Feedback)=>typeof f?.gameId==='string'&&Array.isArray(f.before)&&Array.isArray(f.after)):[]};
  }catch{return fresh()}
