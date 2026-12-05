@@ -1,240 +1,444 @@
-import { type Question, type Dimension, type Answers } from '../types';
+import { type Question, type Dimension, type Answers, type PlayPreferences } from '../types';
+
 const seeds: [string, string[]][] = [
  [
-  "你想象中的房子有几层？",
+  "你睁开眼，发现自己来到了一个异世界。这里可以赋予你一种超能力，你希望是什么？",
   [
-   "一层",
-   "两层",
-   "三层或更多",
-   "还没想好"
+   "瞬间移动",
+   "操控时间",
+   "凭空创造物品",
+   "与万物交流",
+   "掌握强大的魔法",
+   "治愈与修复"
   ]
  ],
  [
-  "推开门，客厅里有一扇窗。窗外是什么？",
+  "你可以带一位同行者。你希望身边是谁？",
   [
+   "现实中熟悉的人",
+   "从未见过的旅人",
+   "一个幻想中的角色",
+   "一只会说话的动物",
+   "我想独自出发"
+  ]
+ ],
+ [
+  "你希望这位同行者与你保持怎样的关系？（独自出发则想象途中遇到的旅人。）",
+  [
+   "形影不离",
+   "各自行动，偶尔相聚",
+   "并肩解决问题",
+   "可以无话不谈",
+   "不必建立关系"
+  ]
+ ],
+ [
+  "你们（或你独自）沿着脚下的路向前走。你希望路的尽头出现什么？",
+  [
+   "一座热闹的城市",
+   "无边的原野",
+   "奇异的遗迹",
+   "一片安静的湖",
+   "高耸的群山"
+  ]
+ ],
+ [
+  "走着走着，一堵看不到尽头的墙挡住了去路。你想象墙的背后是什么？",
+  [
+   "一片花园",
+   "另一座城市",
+   "一个未知的世界",
+   "一处藏着宝物的地方",
+   "什么也没有"
+  ]
+ ],
+ [
+  "墙上有藤蔓，旁边还有一扇带机关的小门。你会怎么过去？",
+  [
+   "沿藤蔓翻过去",
+   "研究门上的机关",
+   "沿墙寻找入口",
+   "使用刚获得的能力试试",
+   "先在墙边休息"
+  ]
+ ],
+ [
+  "无论走哪条路，最后你都从墙的一处入口来到一座庄园。庄园里有你刚才想象的景象的一幅画。你会先去哪里？",
+  [
+   "主屋",
    "花园",
-   "湖面",
-   "小镇街道",
-   "山林",
-   "其他"
+   "工坊",
+   "高塔",
+   "画前停留"
   ]
  ],
  [
-  "窗边放着一件家具。你希望它是什么？",
+  "庄园的主人留下了一把钥匙和一张纸条：这里的房间都可以使用。你希望钥匙打开哪扇门？",
   [
-   "宽大的沙发",
-   "一张长桌",
-   "摇椅",
-   "空书架",
-   "其他"
+   "藏书室",
+   "收藏室",
+   "卧室",
+   "练习魔法的房间",
+   "可以随意布置的空房"
   ]
  ],
  [
-  "行李还在门口，离天黑有三个小时。你先做什么？",
+  "打开房门，里面有一扇窗。你希望窗外是什么景色？",
   [
-   "把房子里外走一遍",
-   "把行李收好，安顿下来",
-   "出门看看附近有什么",
-   "在窗边坐一会儿",
-   "找点东西吃，其他再说"
+   "海面",
+   "森林",
+   "城市灯火",
+   "雪山",
+   "星空"
   ]
  ],
  [
-  "醒来时，你希望外面是什么天气？",
+  "窗边有一张桌子，上面放着一本书。你希望它是什么书？",
   [
-   "晴朗",
-   "阴天",
-   "小雨",
-   "有风的天气",
-   "都可以"
+   "世界地图与图鉴",
+   "魔法使用手册",
+   "某人的日记",
+   "未完成的故事",
+   "一本空白笔记本"
   ]
  ],
  [
-  "屋里有一间暂时空着的小房间。你希望里面是什么样？",
+  "你翻开书，里面夹着一张庄园地图。地图上标着几个地方，你最想去哪里？",
   [
-   "摆满书和收藏",
-   "有工具和工作台",
-   "有游戏、音响或投影",
-   "只有舒服的座椅和灯",
-   "留空，暂时不决定"
+   "地下迷宫",
+   "湖边小屋",
+   "露天剧场",
+   "魔法竞技场",
+   "可以建造东西的空地"
   ]
  ],
  [
-  "你在储物柜找到一台能用的旧收音机。你会？",
+  "你来到选中的地方，入口处有一个可反复尝试的小机关。第一次没能打开，你会？",
   [
-   "打开听听有什么节目",
-   "研究怎么调到更多频道",
-   "放在窗边，当作背景声",
-   "收起来，暂时用不上"
+   "再试几次",
+   "研究它的规律",
+   "找人一起试",
+   "用能力绕过它",
+   "去看看别的地方"
   ]
  ],
  [
-  "下午过去了，你发现自己很享受刚才做的事。更可能是什么原因？",
+  "入口旁还有一条不需要解机关的小路。你最终进入里面，发现一个可以自由使用的空间。你想在这里做什么？",
   [
-   "发现了原本不知道的东西",
-   "做出了一点看得见的成果",
-   "完全忘了时间和其他事情",
-   "终于弄明白一个问题",
-   "只是舒服，不需要理由"
+   "搭建自己的东西",
+   "练习一项技能",
+   "寻找隐藏的物品",
+   "欣赏这里的景色",
+   "邀请别人来玩"
   ]
  ],
  [
-  "告示板上有几张活动海报，哪两张会让你停下来？（最多选两项）",
+  "这里有一个计时沙漏，翻过来就能开启一项自选活动。你希望活动是什么样的？",
   [
-   "旧物修复工坊",
-   "山间定向寻路",
-   "桌游比赛",
-   "露天电影",
-   "社区晚餐",
-   "自由逛集市",
-   "都不太想参加"
+   "没有时间限制",
+   "慢慢积累成果",
+   "限时完成挑战",
+   "与别人合作",
+   "和别人比一场"
   ]
  ],
  [
-  "一位店主告诉你，镇外还有一条地图上没标出的散步路线，来回约一小时。你会？",
+  "活动结束后，你可以领取一份纪念品。你最想要哪一样？",
   [
-   "现在就去看看",
-   "问清路线，改天再去",
-   "找个人一起去",
-   "还是按原来的安排走",
-   "看当天心情"
+   "亲手完成的作品",
+   "一枚挑战徽章",
+   "一张新的地图",
+   "一封写给你的信",
+   "一件漂亮的小物"
   ]
  ],
  [
-  "回家路上，你经过一家小店，可以免费挑一件纪念品。你拿什么？",
+  "带着纪念品离开时，你发现庄园外有一条通向湖边的路。湖边停着一艘小船，你想怎么度过这段路？",
   [
-   "一本当地人的故事集",
-   "一套小型拼装模型",
-   "一张详细的周边地图",
-   "一幅喜欢的画",
-   "一副可以反复玩的牌",
-   "什么也不拿"
+   "自己划船去远处",
+   "沿岸慢慢散步",
+   "和同行者聊天（独行则听湖声）",
+   "尝试用超能力在湖面移动",
+   "坐在岸边发呆"
   ]
  ],
  [
-  "第二天，有人邀请你参加一个你本来就感兴趣的活动。你更希望怎么参加？",
+  "湖的另一侧有一座小镇，广场正在举办庆典。你最想参加什么？",
   [
-   "自己去，按自己的节奏",
-   "和一个熟悉的人一起",
-   "加入一群人，各自做事",
-   "和大家一起完成一个目标",
-   "都可以"
+   "集市寻宝",
+   "手工摊位",
+   "竞技比赛",
+   "露天音乐会",
+   "和陌生人组队玩游戏",
+   "在旁边看看"
   ]
  ],
  [
-  "你挑了一件自己感兴趣、可以做上几天的事。你希望它是什么？",
+  "庆典上有人邀请你加入一个需要反复练习的游戏。你更希望它怎样？",
   [
-   "学会一种新技能",
-   "完成一件自己的作品",
-   "找出一套更有效的方法",
-   "探访几个没去过的地方",
-   "读完或看完一段长故事",
-   "不想给自己安排项目"
+   "规则简单，随时能停",
+   "规则复杂，值得研究",
+   "难度很高，赢了很痛快",
+   "大家一起玩，不在乎输赢",
+   "我不想参加"
   ]
  ],
  [
-  "假设你正在做一件喜欢的事，试了几次都没成功。没有期限，也没有损失。你会？",
+  "庆典结束，镇上的传送门可以把你送回庄园，也可以带你去新的地方。你会？",
   [
-   "再试几次，想亲自突破",
-   "换个方法，找出问题在哪",
-   "看看别人是怎么做的",
-   "先放下，有兴致再回来",
-   "换一件更好玩的事"
+   "回庄园休息",
+   "回去继续没做完的事",
+   "去一个全新的地方",
+   "留在小镇和大家相处"
   ]
  ],
  [
-  "如果这件事有两种玩法，你更喜欢哪种？",
+  "离开异世界之前，你可以把一个地方永久保留下来，以后随时回来。你会留下哪里？",
   [
-   "规则清楚，目标明确",
-   "目标明确，方法自己定",
-   "没有固定目标，随时改变方向",
-   "先有人带我，熟悉后自己来"
+   "最初走过的路",
+   "庄园里选中的房间",
+   "地图上选中的活动场所",
+   "湖边",
+   "庆典小镇"
   ]
  ],
  [
-  "镇上的俱乐部有一项你已经熟悉的活动。你会选哪种体验？",
+  "你可以为这个保留下来的地方设定一种规则。你希望是什么？",
   [
-   "轻松玩，不计成绩",
-   "和水平相近的人比一场",
-   "尝试更难的版本",
-   "和别人配合完成任务",
-   "自己研究怎样做得更好",
-   "不参加"
+   "永远没有催促",
+   "一切可以自由改变",
+   "总有新东西出现",
+   "努力就会有进步",
+   "想见的人随时能来",
+   "故事永远有下一页"
   ]
  ],
  [
-  "你希望那间原本空着的小房间，现在是什么样？",
+  "传送门即将关闭，你回头看了一眼。整段旅程中，你最舍不得什么？",
   [
-   "多了自己做的东西",
-   "多了收集来的物品",
-   "变得整齐而好用",
-   "成了常和别人相聚的地方",
-   "还是空着，随时可以改变",
-   "和第三天想象的一样"
+   "自由使用能力的感觉",
+   "发现未知的惊喜",
+   "亲手完成事情的满足",
+   "和同行者相处的时光（独行则独处时光）",
+   "那些美丽的景色",
+   "克服困难的瞬间"
   ]
  ],
  [
-  "如果能把这个月的一段经历再过一次，你会选？",
+  "最近两周，你更喜欢听什么样的歌？",
   [
-   "第一次发现新地方",
-   "专心做事直到忘记时间",
-   "终于解决一个难题",
-   "和某个人度过的时光",
-   "什么都不用做的下午",
-   "被一个故事或景色打动的瞬间"
+   "轻柔舒缓",
+   "节奏强烈",
+   "温暖明快",
+   "伤感或有故事感",
+   "安静的纯音乐",
+   "没什么想听的"
   ]
  ],
  [
-  "你希望下一次回来，生活的节奏是什么样？",
+  "如果明天就能去旅行，不用考虑费用，你最想去哪儿？",
   [
-   "1 很慢、很安静 — 5 有起有落 — 10 紧凑、充满刺激（任选1至10）"
+   "海边度假",
+   "山林徒步",
+   "陌生城市",
+   "热闹的游乐园",
+   "安静的小镇",
+   "留在家里"
   ]
  ],
  [
-  "离开时，你最希望自己带走哪两种感受？（最多选两项）",
+  "最近有空的时候，你通常还有多少精力做自己喜欢的事？",
   [
-   "心里安静下来",
-   "有了新的发现",
-   "做成了想做的事",
-   "可以按自己的方式生活",
-   "和别人有了真实的联系",
-   "留下一段值得回味的经历",
-   "只是玩得很开心"
+   "几乎没有",
+   "比较少",
+   "一般",
+   "比较多",
+   "非常充足"
+  ]
+ ],
+ [
+  "最近结束一天的事情后，你的脑子还会继续想着那些事吗？",
+  [
+   "几乎不会",
+   "偶尔",
+   "有时",
+   "经常",
+   "几乎总是"
+  ]
+ ],
+ [
+  "如果今晚有两个小时完全属于你，你最想怎么过？",
+  [
+   "躺着什么都不做",
+   "看一部好看的作品",
+   "做点自己喜欢的东西",
+   "找人聊聊天",
+   "专心攻克一件事",
+   "随便找点新鲜事"
+  ]
+ ],
+ [
+  "最近的生活节奏，你感觉怎样？",
+  [
+   "太慢，有点无聊",
+   "刚刚好",
+   "有些忙乱",
+   "一直被事情推着走",
+   "时快时慢"
+  ]
+ ],
+ [
+  "最近，你有多想自己决定每天怎么过？",
+  [
+   "不太想，安排好就行",
+   "有一点",
+   "比较想",
+   "非常想"
+  ]
+ ],
+ [
+  "如果有人送你一份礼物，你现在最希望收到什么？",
+  [
+   "一张可以安心休息的假期券",
+   "一套有趣的新工具",
+   "一张未知目的地的车票",
+   "一封真诚的信",
+   "一份值得挑战的任务",
+   "一件美丽的东西"
+  ]
+ ],
+ [
+  "最近你更希望和别人怎样相处？",
+  [
+   "自己待着",
+   "有人在旁边就好",
+   "和熟悉的人深入聊聊",
+   "认识新朋友",
+   "一起做点有趣的事"
+  ]
+ ],
+ [
+  "如果现在做一件事失败了，你还愿意重来几次？",
+  [
+   "一次也不想",
+   "一两次",
+   "只要有进步就愿意",
+   "越难越想试",
+   "看事情而定"
+  ]
+ ],
+ [
+  "最近你最想从日常生活中暂时摆脱什么？（最多选两项）",
+  [
+   "忙碌和疲惫",
+   "重复和无聊",
+   "被安排的感觉",
+   "没有进展的感觉",
+   "人际消耗",
+   "情绪上的沉闷",
+   "没有特别想摆脱的"
+  ]
+ ],
+ [
+  "最近你最想重新找回什么感觉？（最多选两项）",
+  [
+   "安心",
+   "自由",
+   "掌控感",
+   "成就感",
+   "好奇心",
+   "创造的快乐",
+   "亲近感",
+   "被故事或美打动的感觉"
+  ]
+ ],
+ [
+  "如果现在开始一段游戏体验，你希望它有多紧张？",
+  [
+   "完全放松",
+   "轻微刺激",
+   "适中",
+   "很刺激",
+   "越紧张越有趣"
+  ]
+ ],
+ [
+  "最近一次游戏或娱乐结束后，你最希望自己是什么状态？（最多选两项）",
+  [
+   "脑子安静下来",
+   "心情变好",
+   "觉得自己做成了什么",
+   "充满新的想法",
+   "感到有人陪伴",
+   "被深深触动",
+   "重新有了精神"
   ]
  ]
 ];
 
-// Provisional editorial mappings, not validated psychometric weights.
+// Editorial hypotheses for explicit activities and needs, not validated psychometric weights.
+// Scenery, superpowers and imagined destinations are context only.
 const mappings: Partial<Record<number, (Dimension | null)[]>> = {
- 4:['discovery','order','discovery','sanctuary','sanctuary'],
- 7:['discovery','mastery','sanctuary',null],
- 8:['discovery','creation',null,'mastery','sanctuary'],
- 9:['creation','discovery','mastery','meaning','connection','autonomy',null],
- 10:['discovery','order','connection',null,null],
- 12:['autonomy','connection',null,'connection',null],
- 13:['mastery','creation','order','discovery','meaning',null],
- 14:['mastery','mastery',null,'autonomy','discovery'],
- 15:['order','autonomy','autonomy',null],
- 16:['sanctuary','mastery','mastery','connection','mastery',null],
- 17:['creation','discovery','order','connection','autonomy',null],
- 18:['discovery',null,'mastery','connection','sanctuary','meaning'],
- 20:['sanctuary','discovery','mastery','autonomy','connection','meaning',null],
+ 3:['connection','autonomy','connection','connection','autonomy'],
+ 6:['mastery','order','discovery','autonomy','sanctuary'],
+ 8:['meaning','discovery','sanctuary','mastery','creation'],
+ 10:['discovery','mastery','meaning','creation','creation'],
+ 11:['discovery','sanctuary','meaning','mastery','creation'],
+ 12:['mastery','order','connection','autonomy','discovery'],
+ 13:['creation','mastery','discovery','meaning','connection'],
+ 14:['autonomy','order','mastery','connection','mastery'],
+ 15:['creation','mastery','discovery','connection','meaning'],
+ 16:['autonomy','sanctuary','connection','discovery','sanctuary'],
+ 17:['discovery','creation','mastery','meaning','connection',null],
+ 18:['sanctuary','order','mastery','connection',null],
+ 19:['sanctuary','order','discovery','connection'],
+ 21:['sanctuary','autonomy','discovery','mastery','connection','meaning'],
+ 22:['autonomy','discovery','creation','connection','meaning','mastery'],
+ 27:['sanctuary','meaning','creation','connection','mastery','discovery'],
+ 28:['discovery',null,'order','sanctuary',null],
+ 29:['autonomy','autonomy','autonomy','autonomy'],
+ 30:['sanctuary','creation','discovery','connection','mastery','meaning'],
+ 31:[null,'connection','connection','connection','connection'],
+ 33:['sanctuary','discovery','autonomy','mastery','sanctuary','meaning',null],
+ 34:['sanctuary','autonomy','order','mastery','discovery','creation','connection','meaning'],
+ 36:['sanctuary',null,'mastery','creation','connection','meaning',null],
 };
-const traits: Question[] = seeds.map(([text,options],i)=>{
- const n=i+1,imagery=[1,2,3,5,6].includes(n),multi=n===9||n===20;
- return {id:'house'+String(n).padStart(2,'0'),text,type:n===19?'pace':multi?'multi':'choice',layer:imagery?'imagery':n===11?'interest':n===19?'pace':'trait',image:'forest',skippable:true,scoring:imagery||n===11||n===19?'none':'weighted-choice',...(multi?{maxSelections:2}:{}),...(n===9?{exclusiveOption:'6'}:{}),options:n===19?[]:options.map((text,j)=>({id:String(j),text,weights:mappings[n]?.[j]?{[mappings[n]![j]!]:1}:{}}))};
+// 0–5 editorial preference scales; recent answers override journey preferences per field.
+const preferences: Partial<Record<number, (PlayPreferences | undefined)[]>> = {
+ 14:[{timePressure:0},{timePressure:1},{timePressure:5},{social:5},{competition:5}],
+ 18:[{complexity:0,pause:5},{complexity:5},{challenge:5},{competition:0,social:4}],
+ 25:[{energy:0},{energy:1.25},{energy:2.5},{energy:3.75},{energy:5}],
+ 26:[{mentalLoad:0},{mentalLoad:1.25},{mentalLoad:2.5},{mentalLoad:3.75},{mentalLoad:5}],
+ 31:[{social:0},{social:1},{social:2},{social:4},{social:5}],
+ 32:[{failureTolerance:0},{failureTolerance:1.25},{failureTolerance:3.75},{failureTolerance:5}],
+ 33:[undefined,undefined,undefined,undefined,{social:0}],
+ 35:[{intensity:0},{intensity:1.25},{intensity:2.5},{intensity:3.75},{intensity:5}],
+};
+
+export const questions: Question[] = seeds.map(([text,options],i)=>{
+ const n=i+1,multi=[33,34,36].includes(n),section=n<=22?'journey':'recent';
+ const layer=mappings[n]?(section==='journey'?'trait':'need'):[25,26,32,35].includes(n)?'state':'imagery';
+ return {id:'journey'+String(n).padStart(2,'0'),text,type:multi?'multi':'choice',section,layer,image:'forest',skippable:true,scoring:mappings[n]?'weighted-choice':'none',...(multi?{maxSelections:2}:{}),...(n===33?{exclusiveOption:'6'}:{}),options:options.map((text,j)=>({id:String(j),text,weights:mappings[n]?.[j]?{[mappings[n]![j]!]:n===29?j/3:1}:{},...(preferences[n]?.[j]?{preferences:preferences[n]![j]}:{})}))};
 });
-export const questions: Question[] = traits;
+
+export function questionOptions(q: Question, answers: Answers): Question['options']{
+ const solo=answers.journey02==='4',companion=['0','1','2','3'].some(id=>answers.journey02===id);
+ if(companion)return q.options;
+ return q.options.map(o=>q.id==='journey16'&&o.id==='2'?{...o,text:solo?'独自听湖声':o.text,weights:solo?{sanctuary:1}:{}}:q.id==='journey22'&&o.id==='3'?{...o,text:solo?'独处的时光':o.text,weights:solo?{autonomy:1}:{}}:o);
+}
+
 export function questionContext(q: Question, answers: Answers): string {
- const selected=(id:string)=>questions.find(x=>x.id===id)?.options.find(o=>o.id===answers[id])?.text;
- const view=selected('house02'),furniture=selected('house03'),room=selected('house06');
- const activities=Array.isArray(answers.house09)?questions[8].options.filter(o=>o.id!=='6'&&(answers.house09 as string[]).includes(o.id)).map(o=>o.text):[];
- if(q.id==='house01')return '你继承了一座乡间旧宅。这个夏天，你有一个月的空闲，生活开支也已安排妥当。带着行李，你沿小路来到房子前。';
- if(q.id==='house05')return '房子已经熟悉了一些。'+(view&&view!=='其他'?'窗外是'+view+'。':'窗外仍是你第一天想象的景色。')+(furniture&&furniture!=='其他'?'窗边放着'+furniture+'。':'窗边保留着你想象的布置。')+'今天没有任何安排。';
- if(q.id==='house09')return '周末，你沿着小路来到镇上。广场有一块活动告示板，旁边的店铺也都开着。';
- if(q.id==='house12'||q.id==='house16')return activities.length?'你曾在告示板前留意过：'+activities.join('、')+'。这次可以想象其中一项活动。':'';
- if(q.id==='house13')return '日子渐渐有了自己的节奏。镇上的活动还在继续，家里也有一些可以随时开始的小事。';
- if(q.id==='house15')return '假设有一件你感兴趣的事，不论你是否安排了项目。';
- if(q.id==='house17')return '一个月过去了。你收拾行李，最后一次经过客厅的窗边。房子会保留原样，你随时可以回来。'+(room?'还记得那间小房间吗？你当时希望它：'+room+'。':'');
+ const selected=(id:string)=>{const question=questions.find(x=>x.id===id);return question&&questionOptions(question,answers).find(o=>o.id===answers[id])?.text};
+ const power=selected('journey01'),companion=selected('journey02'),scene=selected('journey05'),room=selected('journey08'),place=selected('journey11');
+ if(q.id==='journey01')return '一场关于你与虚拟世界的想象测试。请跟随第一直觉，想象自己正在经历这一切。';
+ if(q.id==='journey03')return answers.journey02==='4'?'你选择独自出发。这一题可以想象途中遇到的旅人。':companion?'你希望带上的同行者是：'+companion+'。':'';
+ if(q.id==='journey06'&&power)return '你刚获得的能力是：'+power+'。';
+ if(q.id==='journey07'&&scene)return '画里是你刚才想象的：'+scene+'。';
+ if(q.id==='journey09'&&room)return '你选择的房间是：'+room+'。';
+ if(q.id==='journey12'&&place)return '你来到的地方是：'+place+'。';
+ if(q.id==='journey16')return answers.journey02==='4'?'你独自来到湖边，可以静静听湖声。':companion?'你和同行者来到湖边。':'';
+ if(q.id==='journey20')return [room?'你选中的房间：'+room+'。':'',place?'你选中的活动场所：'+place+'。':''].join('');
+ if(q.id==='journey21'){const kept=selected('journey20');return kept?'你想保留：'+kept+'。':'';}
+ if(q.id==='journey23')return '现在回到现实。请以最近两周的实际感受作答，不必考虑平时的自己应该是什么样子。';
  return '';
 }
