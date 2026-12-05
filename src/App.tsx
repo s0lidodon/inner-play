@@ -37,7 +37,7 @@ export function App(){
  const isQuiz=path==='/test';
  return <>
   <a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById('main-content')?.focus()}}>跳到主要内容</a>
-  <header className="site-header"><a href="#/" className="brand" aria-label="心灵游境首页"><span className="brand-icon"><Sprout size={24}/></span><span>心灵游境 <small>INNER PLAY</small></span></a>
+  <header className={`site-header${isQuiz?' quiz-header':''}`}><a href="#/" className="brand" aria-label="心灵游境首页"><span className="brand-icon"><Sprout size={24}/></span><span>心灵游境 <small>INNER PLAY</small></span></a>
    <nav aria-label="主导航">{!isQuiz&&<><a className={path==='/games'?'active':''} href="#/games">游戏图鉴</a><a className={path==='/methodology'?'active':''} href="#/methodology">关于这场探索</a></>}{isQuiz?<button className="text-button" onClick={()=>navigate('/')}><Pause size={16}/> 暂停旅程</button>:<button className="header-start" onClick={start}>{data.completed?'我的报告':Object.keys(data.answers).length?'继续探索':'开始探索'}<Sparkles size={14}/></button>}</nav>
   </header>
   {storageError&&<div className="storage-warning" role="alert">浏览器存储不可用，本次回答仅在当前页面保留。关闭或刷新前请先保存报告。</div>}

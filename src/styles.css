@@ -124,3 +124,13 @@ input::placeholder{opacity:1}
  .quiz-main .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quiz-main .option{min-height:76px;padding:18px;font-size:16px;line-height:1.65}.quiz-controls{margin-top:24px;padding-top:20px}.quiz-controls button{min-height:44px}.quiz-main>.autosave{margin-bottom:0}
 }
 @media(min-width:801px) and (max-width:1000px){.quiz-aside>.quiet-note{display:none}.quiz-main{padding:24px}.quiz-introduction{gap:18px}.quiz-main .option{padding:14px}}
+
+/* Compact mobile quiz without shrinking reading text or hiding long options. */
+@media(max-width:600px){
+ .site-header.quiz-header{min-height:64px;height:64px;padding:10px 16px;flex-wrap:nowrap;gap:12px}.quiz-header .brand{font-size:20px;gap:8px}.quiz-header .brand-icon{width:30px;height:30px}.quiz-header .brand small{font-size:7px}.site-header.quiz-header nav{width:auto;margin-left:auto;flex-wrap:nowrap;gap:0}.quiz-header nav>.text-button{min-height:44px;font-size:12px;white-space:nowrap}
+ .quiz-layout{width:calc(100% - 32px);min-height:calc(100dvh - 64px);padding-top:10px;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}.quiz-main .progress-label{font-size:12px;margin-bottom:8px}.quiz-main .progress{height:4px}.quiz-main .question-content{padding-top:16px}.quiz-main .question-content>.eyebrow{display:none}
+ .quiz-main .question-content>h1{font-size:22px;line-height:1.45;margin:0 0 8px}.quiz-main .question-hint{font-size:13px;line-height:1.55;margin:0 0 14px}.quiz-main .question-context{font-size:14px;line-height:1.65;margin:0 0 16px}
+ .quiz-main .options{gap:8px}.quiz-main .option{min-height:48px;padding:10px 12px;gap:10px;font-size:15px;line-height:1.5}.quiz-main .option-index{width:24px;height:24px;flex-shrink:0}.quiz-main .pace-options{gap:8px}.quiz-main .pace-options .option{min-height:46px;padding:10px 4px}
+ .quiz-main .quiz-instructions{font-size:13px;line-height:1.65;margin-bottom:16px}.quiz-main .story-intro{font-size:14px;line-height:1.7;padding:14px 16px;margin-bottom:20px}.quiz-main .quiz-instructions>.eyebrow,.quiz-main .story-intro>.eyebrow{font-size:11px;margin-bottom:8px}
+ .quiz-controls{padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:8px}.quiz-controls>div{gap:10px;flex-wrap:nowrap}.quiz-controls .text-button{font-size:13px;min-height:44px;white-space:nowrap}.quiz-controls .primary{min-height:44px;padding:10px 12px;font-size:13px;white-space:nowrap}.quiz-main>.autosave{font-size:11px;line-height:1.5;margin:12px 0 0}
+}
