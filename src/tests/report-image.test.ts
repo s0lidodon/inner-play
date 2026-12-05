@@ -7,7 +7,7 @@ import { recommend } from '../lib/matching';
 
 for(const failure of ['none','one','all','timeout'] as const){
  test(`report export succeeds with cover failure: ${failure}`,async t=>{
-  const profile=score({}),matches=recommend(profile).now;
+  const profile=score({house04:'0',house13:'1'}),matches=recommend(profile).now;
   const drawn:string[]=[],texts:string[]=[];
   const failed=new Set((failure==='all'?matches:failure==='none'?[]:matches.slice(0,1)).map(m=>gameCoverUrl(m.game.id)));
   class FakeImage {
@@ -38,6 +38,8 @@ for(const failure of ['none','one','all','timeout'] as const){
    t.mock.timers.tick(20000);
   }
   assert.equal(await pending,output);
+  assert.ok(texts.includes('八维体验偏好'));
+  assert.ok(!texts.some(t=>/长期倾向|当下需求|近期状态/.test(t)));
   assert.deepEqual(drawn,['./images/pixel-night.webp',...matches.map(m=>gameCoverUrl(m.game.id)).filter(url=>!failed.has(url))]);
   assert.equal(texts.filter(value=>value==='封面暂时无法加载').length,failed.size);
   for(const match of matches)assert.ok(texts.includes(match.game.name));

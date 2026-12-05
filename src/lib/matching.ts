@@ -11,33 +11,24 @@ function affinity(profile: Vector, game: Vector): number {
 }
 export function rank(profile: Profile): Match[] {
  return games.map(game=>{
-  const e=game.experience,s=profile.state,conflicts:string[]=[];let penalty=0;
-  const add=(amount:number,message:string)=>{penalty+=amount;if(amount>=3)conflicts.push(message)};
-  // Continuous corrections; no state answer on its own determines the result.
-  add(s.order/100*e.cognitive*3,'近期信息负荷较高，这款游戏需要一定规划与判断');
-  add(s.creation/100*(e.complexity*2+e.challenge*2+(e.minutes>30?8:0)+(5-e.pause)*2),'近期精力不足，操作、时长或暂停限制可能增加消耗');
-  add(s.connection/100*e.social*4,'近期社交消耗较高，合作或联网互动可能有负担');
-  add(s.sanctuary/100*(e.failure*2+e.timePressure*2),'近期较紧绷，失败惩罚或时间压力可能不合适');
-  const longTerm=affinity(profile.trait,game.dimensions);
-  const stateFit=(s.discovery/100*game.dimensions.discovery+s.autonomy/100*game.dimensions.autonomy)*1.5;
-  const current=affinity(profile.need,game.dimensions)*.8+longTerm*.2+stateFit-penalty;
-  const reasons=[...dimensionIds].sort((a,b)=>profile.need[b]*game.dimensions[b]-profile.need[a]*game.dimensions[a]).filter(d=>game.dimensions[d]>=3&&profile.need[d]>0).slice(0,2);
-  const traitReasons=[...dimensionIds].sort((a,b)=>profile.trait[b]*game.dimensions[b]-profile.trait[a]*game.dimensions[a]).filter(d=>game.dimensions[d]>=3&&profile.trait[d]>0).slice(0,2);
-  return {game,current:Math.round(current*10)/10,longTerm:Math.round(longTerm*10)/10,penalty,reasons,traitReasons,conflicts};
+  const current=affinity(profile.trait,game.dimensions);
+  const reasons=[...dimensionIds].sort((a,b)=>profile.trait[b]*game.dimensions[b]-profile.trait[a]*game.dimensions[a]).filter(d=>game.dimensions[d]>=3&&profile.trait[d]>0).slice(0,2);
+  return {game,current:Math.round(current*10)/10,reasons};
  }).sort((a,b)=>b.current-a.current||a.game.id.localeCompare(b.game.id));
 }
 export function recommend(profile: Profile): Recommendations {
+ if(!profile.top.length)return {now:[],more:[],explore:[],eligible:0};
  const pool=rank(profile),used=new Set<string>();
- function take(candidates:Match[],count:number,field:'current'|'longTerm'){
+ function take(candidates:Match[],count:number){
   const selected:Match[]=[];
   for(let i=0;i<count;i++){
    const available=candidates.filter(m=>!used.has(m.game.id));
-   available.sort((a,b)=>(b[field]-selected.filter(x=>x.game.category===b.game.category).length*10)-(a[field]-selected.filter(x=>x.game.category===a.game.category).length*10)||a.game.id.localeCompare(b.game.id));
+   available.sort((a,b)=>(b.current-selected.filter(x=>x.game.category===b.game.category).length*10)-(a.current-selected.filter(x=>x.game.category===a.game.category).length*10)||a.game.id.localeCompare(b.game.id));
    if(!available.length)break;selected.push(available[0]);used.add(available[0].game.id);
   }return selected;
  }
- const now=take(pool,3,'current');
- const longTerm=take(pool,3,'longTerm');
- const explore=take(pool.filter(m=>m.game.dimensions[profile.top[0]]<4||m.game.dimensions[profile.top[1]]>=4),2,'current');
- return {now,longTerm,explore,eligible:pool.length};
+ const now=take(pool,3);
+ const more=take(pool,3);
+ const explore=take(pool.filter(m=>m.game.dimensions[profile.top[0]]<4||m.game.dimensions[profile.top[1]]>=4),2);
+ return {now,more,explore,eligible:pool.length};
 }

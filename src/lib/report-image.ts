@@ -40,7 +40,7 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  const rows=matches.map(m=>{
   font(36,true);const title=lines(m.game.name,460);
   font(26);const description=lines(`${m.reasons.length?`回应你对${m.reasons.map(d=>dimension(d).short).join('、')}的需要。`:''}${m.game.advice}`,460);
-  font(21);const risk=lines(`留意：${m.conflicts[0]??m.game.risk}`,460);
+  font(21);const risk=lines(`留意：${m.game.risk}`,460);
   return {title,description,risk,height:Math.max(250,title.length*48+description.length*40+risk.length*31+65)};
  });
  canvas.height=gamesY+140+rows.reduce((sum,row)=>sum+row.height+30,0)+280;
@@ -57,7 +57,7 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  ctx.drawImage(hero,0,(hero.height-heroCropHeight)/2,hero.width,heroCropHeight,0,0,1080,405);
  text('心 灵 游 境',54,40,30,ink,true);text('I N N E R  P L A Y',54,84,16,lavender);
  text('我的内心星图',54,140,64,ink,true);
- text(`此刻的我：${profile.top.slice(0,3).map(d=>dimension(d).short).join(' · ')}`,54,232,27);
+ text(`此刻的我：${profile.top.length?profile.top.slice(0,3).map(d=>dimension(d).short).join(' · '):'等待发现'}`,54,232,27);
  const cx=270,cy=625,radius=155;
  const point=(i:number,value:number)=>{const a=i*Math.PI/4-Math.PI/2;return [cx+Math.cos(a)*radius*value/100,cy+Math.sin(a)*radius*value/100] as const};
  const polygon=(values:number[],stroke:string,fill?:string)=>{
@@ -67,21 +67,21 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  ctx.lineWidth=1;[25,50,75,100].forEach(v=>polygon(dimensions.map(()=>v),'#354962'));
  dimensions.forEach((d,i)=>{const [x,y]=point(i,100);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();const [tx,ty]=point(i,127);ctx.textAlign='center';text(d.short,tx,ty-13,24);});ctx.textAlign='left';
  const plot=(values:Vector,color:string,dashed:boolean)=>{ctx.lineWidth=3;ctx.setLineDash(dashed?[8,6]:[]);polygon(dimensions.map(d=>values[d.id]),color,dashed?undefined:'rgba(190,176,244,.16)');ctx.setLineDash([])};
- plot(profile.trait,cyan,true);plot(profile.need,lavender,false);
- bar(110,845,32,6,cyan);text('长期倾向',154,833,20,muted);bar(285,845,32,6,lavender);text('当下需求',329,833,20,muted);
+ plot(profile.trait,lavender,false);
+ bar(200,845,32,6,lavender);text('体验偏好',244,833,20,muted);
  let sy=432;sy+=paragraph(r.title,536,sy,490,39,ink,54,true)+24;
  paragraph(r.text,536,sy,490,25,muted,39);
- rule(chartY-35);text('八种滋养，两个视角',54,chartY,42,ink,true);
- bar(658,chartY+19,30,8,cyan);text('长期倾向',700,chartY+9,21,muted);bar(853,chartY+19,30,8,lavender);text('当下需求',895,chartY+9,21,muted);
+ rule(chartY-35);text('八维体验偏好',54,chartY,42,ink,true);
+ bar(853,chartY+19,30,8,lavender);text('体验偏好',895,chartY+9,21,muted);
  const bx=290,bw=650,top=chartY+138;
  [0,25,50,75,100].forEach(v=>{const x=bx+bw*v/100;ctx.textAlign='center';text(String(v),x,chartY+88,21,muted);ctx.setLineDash([3,8]);ctx.strokeStyle='#27364e';ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+8*65-10);ctx.stroke();ctx.setLineDash([])});ctx.textAlign='left';
  dimensions.forEach((d,i)=>{
   const y=top+i*65;ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(67,y+13,6,0,Math.PI*2);ctx.fill();text(d.name,88,y,25);
-  ([['trait',cyan],['need',lavender]] as const).forEach(([key,color],j)=>{const yy=y+j*24;bar(bx,yy,bw,9,'#1d2c44');bar(bx,yy,bw*profile[key][d.id]/100,9,color);ctx.textAlign='right';text(String(profile[key][d.id]),1026,yy-6,20);ctx.textAlign='left'});
+  ([['trait',lavender]] as const).forEach(([key,color],j)=>{const yy=y+j*24;bar(bx,yy,bw,9,'#1d2c44');bar(bx,yy,bw*profile[key][d.id]/100,9,color);ctx.textAlign='right';text(profile.evidence[d.id]?String(profile[key][d.id]):'—',1026,yy-6,20);ctx.textAlign='left'});
  });
  text('0–100 为本模型相对指标，不是准确率或人口百分位。',54,top+540,21,muted);
  rule(gamesY-35);text('今晚，给自己一场温柔的冒险',54,gamesY,43,ink,true);
- text('最适合现在的你',54,gamesY+66,23,lavender);
+ text('与你的体验偏好相呼应',54,gamesY+66,23,lavender);
  let y=gamesY+140;
  matches.forEach((m,i)=>{
   const cover=covers[i],row=rows[i],w=470,h=470*215/460;
@@ -99,7 +99,7 @@ export async function createReportImage(profile: Profile, matches: Match[]): Pro
  });
  ctx.textAlign='center';text('也来发现适合你的游戏',540,y+24,38,ink,true);
  text('s0lidodon.github.io/inner-play/',540,y+90,25,cyan);
- text('当前状态会变化，这只是一次探索的起点。',540,y+146,22,muted);
+ text('体验偏好会变化，这只是一次探索的起点。',540,y+146,22,muted);
  text(`仅用于自我探索，非临床测验或医学建议 · 模型 ${MODEL_VERSION}`,540,y+186,19,muted);
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('图片生成失败，请重试。')),'image/png'));
 }

@@ -1,4 +1,4 @@
-import { dimensionIds, type Question, type Dimension, type Answers } from '../types';
+import { type Question, type Dimension, type Answers } from '../types';
 const seeds: [string, string[]][] = [
  [
   "你想象中的房子有几层？",
@@ -222,21 +222,9 @@ const mappings: Partial<Record<number, (Dimension | null)[]>> = {
 };
 const traits: Question[] = seeds.map(([text,options],i)=>{
  const n=i+1,imagery=[1,2,3,5,6].includes(n),multi=n===9||n===20;
- return {id:'house'+String(n).padStart(2,'0'),section:Math.floor(i/4),text,type:n===19?'pace':multi?'multi':'choice',layer:imagery?'imagery':n===11?'interest':n===19?'pace':'trait',image:'forest',skippable:true,scoring:imagery||n===11||n===19?'none':'weighted-choice',...(multi?{maxSelections:2}:{}),...(n===9?{exclusiveOption:'6'}:{}),options:n===19?[]:options.map((text,j)=>({id:String(j),text,weights:mappings[n]?.[j]?{[mappings[n]![j]!]:1}:{}}))};
+ return {id:'house'+String(n).padStart(2,'0'),text,type:n===19?'pace':multi?'multi':'choice',layer:imagery?'imagery':n===11?'interest':n===19?'pace':'trait',image:'forest',skippable:true,scoring:imagery||n===11||n===19?'none':'weighted-choice',...(multi?{maxSelections:2}:{}),...(n===9?{exclusiveOption:'6'}:{}),options:n===19?[]:options.map((text,j)=>({id:String(j),text,weights:mappings[n]?.[j]?{[mappings[n]![j]!]:1}:{}}))};
 });
-const stateSeeds = [
- ['过去两周，你感到紧绷、很难松下来的频率是？','此刻，你有多需要安静、没有催促的体验？'],
- ['过去两周，你感到时间被安排、很难自己决定的频率是？','此刻，你有多需要自己决定方向和节奏？'],
- ['过去两周，你需要同时处理太多信息、决定和任务的频率是？','此刻，你有多需要清晰、可控的反馈？'],
- ['过去两周，你感到缺少进展或成就的频率是？','此刻，你有多需要通过适度挑战感受进步？'],
- ['过去两周，你感到生活重复、缺少新鲜感的频率是？','此刻，你有多需要探索未知、发现新事物？'],
- ['过去两周，你感到精力不足、活动后容易疲惫的频率是？','此刻，你有多需要创造、装饰或表达想法？'],
- ['过去两周，社交和回应他人让你疲惫的频率是？','此刻，你有多需要陪伴、理解或温柔的联结？'],
- ['过去两周，你感到生活平淡、难被触动的频率是？','此刻，你有多需要故事、审美或情感共鸣？'],
-];
-
-const states: Question[] = stateSeeds.map(([text,needPrompt],i)=>({id:'q'+(i+23),section:5,text,needPrompt,dimension:dimensionIds[i],type:'state',layer:'state',image:'sea',skippable:false,scoring:'independent-scales',options:[]}));
-export const questions: Question[] = [...traits,...states];
+export const questions: Question[] = traits;
 export function questionContext(q: Question, answers: Answers): string {
  const selected=(id:string)=>questions.find(x=>x.id===id)?.options.find(o=>o.id===answers[id])?.text;
  const view=selected('house02'),furniture=selected('house03'),room=selected('house06');
